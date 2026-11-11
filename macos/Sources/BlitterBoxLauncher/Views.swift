@@ -10,6 +10,9 @@ struct LauncherView: View {
     @Environment(LauncherModel.self) private var model
     @State private var confirmDelete = false
     @State private var deleting: String? // the configuration confirmDelete asks about
+    #if os(iOS)
+    @State private var showAbout = false
+    #endif
 
     var body: some View {
         @Bindable var model = model
@@ -83,6 +86,13 @@ struct LauncherView: View {
                 .padding()
             }
             .navigationTitle(model.name.isEmpty ? "BlitterBox" : "BlitterBox — \(model.name)")
+            #if os(iOS)
+            // The iPad has no app menu for About: it is here.
+            .toolbar {
+                Button("About BlitterBox", systemImage: "info.circle") { showAbout = true }
+            }
+            .sheet(isPresented: $showAbout) { AboutView() }
+            #endif
         }
         #if os(macOS)
         .task { await saveTabShots(model) }
