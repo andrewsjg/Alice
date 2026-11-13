@@ -15,6 +15,7 @@ import (
 type ROMInfo struct {
 	Version, Revision int
 	Machine           string // "a3000", "a4000", or "" for any
+	AROS              bool   // AROS's ROM, not a Kickstart: it runs on any
 }
 
 // IdentifyROM reads a Kickstart image's version and machine.
@@ -23,6 +24,10 @@ func IdentifyROM(data []byte) ROMInfo {
 	if len(data) >= 16 {
 		r.Version = int(binary.BigEndian.Uint16(data[12:]))
 		r.Revision = int(binary.BigEndian.Uint16(data[14:]))
+	}
+	if len(data) >= 0x20 && bytes.HasPrefix(data[0x18:], []byte("AROS ROM")) {
+		r.AROS = true
+		return r
 	}
 	gary := bytes.Contains(data, []byte{0x00, 0xDE, 0x00, 0x00})
 	switch {
@@ -37,6 +42,8 @@ func IdentifyROM(data []byte) ROMInfo {
 // Release is the Kickstart release a version number belongs to.
 func (r ROMInfo) Release() string {
 	switch {
+	case r.AROS:
+		return ""
 	case r.Version >= 47:
 		return "3.2"
 	case r.Version >= 45:
@@ -58,6 +65,9 @@ func (r ROMInfo) Release() string {
 }
 
 func (r ROMInfo) String() string {
+	if r.AROS {
+		return "AROS, the free replacement for Kickstart"
+	}
 	s := fmt.Sprintf("Kickstart %d.%d", r.Version, r.Revision)
 	if rel := r.Release(); rel != "" {
 		s = fmt.Sprintf("Kickstart %s (%d.%d)", rel, r.Version, r.Revision)

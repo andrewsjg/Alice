@@ -25,6 +25,7 @@ const (
 	CustomBase   = 0xDFF000
 	CustomEnd    = 0xDFFFFF
 	ROMBase      = 0xF80000 // 512KB ROM area; a 256KB ROM appears twice
+	ExtROMBase   = 0xE00000 // AROS's 512KB extended ROM
 	ROMEnd       = 0xFFFFFF
 
 	// PAL timing. The beam counts colour clocks (3.546895 MHz); the 68000
@@ -129,7 +130,8 @@ type Amiga struct {
 	// E clock divider: CIAs tick every 10 CPU cycles
 	eClockCounter int
 
-	romSize int // 256KB or 512KB
+	romSize int            // 256KB or 512KB
+	extROM  m68kmem.Memory // AROS's extended ROM, at $E00000, or nil
 	// ECSAgnus and ECSDenise select the Enhanced Chip Set parts (see
 	// SetChipset); both false is the original chipset.
 	ECSAgnus, ECSDenise bool
@@ -205,8 +207,13 @@ type Amiga struct {
 
 // New creates a new Amiga with the given Kickstart ROM data.
 func New(romData []byte, logger io.Writer) (*Amiga, error) {
+	// A 1MB ROM is AROS's: its main ROM, then its extended ROM.
+	var ext []byte
+	if len(romData) == ROMSize*4 {
+		romData, ext = romData[:ROMSize*2], romData[ROMSize*2:]
+	}
 	if len(romData) != ROMSize && len(romData) != ROMSize*2 {
-		return nil, fmt.Errorf("invalid ROM size: %d bytes (expected %d or %d)", len(romData), ROMSize, ROMSize*2)
+		return nil, fmt.Errorf("invalid ROM size: %d bytes (expected %d, %d or %d)", len(romData), ROMSize, ROMSize*2, ROMSize*4)
 	}
 
 	a := &Amiga{
@@ -222,6 +229,9 @@ func New(romData []byte, logger io.Writer) (*Amiga, error) {
 	a.chipSize = ChipRAMSize
 	a.ROM = m68kmem.NewROM(romData)
 	a.romSize = len(romData)
+	if ext != nil {
+		a.extROM = m68kmem.NewROM(ext)
+	}
 	a.Custom = NewCustomChips(logger, a)
 	a.CIAA = NewCIA("CIA-A", logger)
 	a.CIAB = NewCIA("CIA-B", logger)
@@ -394,6 +404,9 @@ func (a *Amiga) wireMemoryMap(overlay bool) {
 	}
 
 	a.mapROM(ROMBase)
+	if a.extROM != nil {
+		a.Mapper.Map(a.extROM, ExtROMBase, ExtROMBase+2*ROMSize-1)
+	}
 
 	// Update CPU decoder if it exists, keeping the MMU's translation.
 	if a.CPU != nil && a.CPU.M != nil {
@@ -1048,8 +1061,12 @@ func ROMChecksum(rom []byte) uint32 {
 	return uint32(sum)
 }
 
-// LoadROM loads a Kickstart ROM from the given file path.
+// LoadROM loads a Kickstart ROM from the given file path, or, for "",
+// the built-in AROS ROM.
 func LoadROM(path string) ([]byte, error) {
+	if path == "" {
+		return arosROM, nil
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read ROM: %w", err)

@@ -106,9 +106,18 @@ func TestLauncherAPI(t *testing.T) {
 		t.Errorf("defaults have nulls: %s", out.String())
 	}
 
-	// Starting needs a ROM.
-	if r := apiCall(t, Request{Op: "start"})[0]; r.OK {
-		t.Error("started with no ROM")
+	// With no ROM chosen, the machine runs AROS, but not WHDLoad.
+	if r := apiCall(t, Request{Op: "rom"})[0]; !r.ROM.AROS || r.ROM.Mismatch != "" {
+		t.Errorf("no ROM: %+v, want AROS", r.ROM)
+	}
+	noROM := config.Defaults()
+	noROM.WHDLoad = "game.lha"
+	if r := apiCall(t, Request{Op: "start", Settings: &noROM})[0]; r.OK {
+		t.Error("started WHDLoad on AROS")
+	}
+	noROM.WHDLoad = ""
+	if r := apiCall(t, Request{Op: "start", Settings: &noROM})[0]; !r.OK {
+		t.Errorf("can't start AROS: %s", r.Error)
 	}
 }
 
@@ -184,12 +193,12 @@ func TestMatchPresetDefaults(t *testing.T) {
 func TestSummarize(t *testing.T) {
 	s := config.Defaults()
 	Presets[len(Presets)-1].Apply(&s) // A4000
-	if got := Summarize(s); got.Model != "A4000" || got.Line != "A4000" {
+	if got := Summarize(s); got.Model != "A4000" || got.Line != "A4000\u00a0· AROS" {
 		t.Errorf("an A4000 with no ROM: %+v", got)
 	}
 	s.CPU = "68030"
 	s.WHDLoad = "game.lha"
-	if got := Summarize(s); got.Model != "" || got.Line != "68030\u00a0· WHDLoad" {
+	if got := Summarize(s); got.Model != "" || got.Line != "68030\u00a0· AROS\u00a0· WHDLoad" {
 		t.Errorf("no model: %+v", got)
 	}
 	if rom := "../../ROMS/Kick13.rom"; fileExists(rom) {

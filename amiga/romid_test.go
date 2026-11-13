@@ -30,3 +30,18 @@ func TestIdentifyROM(t *testing.T) {
 		}
 	}
 }
+
+// The built-in ROM, for no ROM chosen, is AROS's, which runs on any model.
+func TestIdentifyAROS(t *testing.T) {
+	d, err := LoadROM("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := IdentifyROM(d)
+	if !r.AROS || r.Release() != "" || r.Mismatch("68040", "a4000") != "" || r.Mismatch("68000", "none") != "" {
+		t.Errorf("%+v (%s), want AROS for any model", r, r)
+	}
+	if s := ROMChecksum(d); s != 0xFFFFFFFF {
+		t.Errorf("checksum %08X", s)
+	}
+}

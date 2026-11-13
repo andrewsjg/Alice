@@ -18,6 +18,10 @@ mobile=$(go list -m -f '{{.Path}}@{{.Version}}' github.com/ebitengine/gomobile)
 	echo "Their copyright notices and licences follow."
 	printf '\n\n== BlitterBox\n\n'
 	cat LICENSE
+	printf '\n\n== AROS (the built-in ROM)\n\n'
+	sed -n '/^AROS is distributed/,$p' amiga/aros/README.md
+	printf '\n'
+	cat amiga/aros/LICENSE
 	printf '\n\n== go-m68k (BlitterBox'"'"'s CPU core, its m68k package)\n\n'
 	cat m68k/LICENSE
 	for m in $mods $mobile; do

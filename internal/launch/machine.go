@@ -1,6 +1,7 @@
 package launch
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -34,15 +35,16 @@ func (m *Machine) Close() {
 // Build makes and resets an Amiga as the settings describe. It
 // reports what it does on out.
 func Build(s *config.Settings, loadState string, logger io.Writer, out io.Writer) (*Machine, error) {
-	if s.ROM == "" {
-		return nil, fmt.Errorf("no Kickstart ROM chosen")
-	}
 	romData, err := amiga.LoadROM(s.ROM)
 	if err != nil {
 		return nil, err
 	}
 	romInfo := amiga.IdentifyROM(romData)
-	fmt.Fprintf(out, "Loaded ROM: %s (%d bytes): %s\n", s.ROM, len(romData), romInfo)
+	if s.ROM == "" {
+		fmt.Fprintf(out, "No Kickstart ROM chosen: running the built-in %s\n", romInfo)
+	} else {
+		fmt.Fprintf(out, "Loaded ROM: %s (%d bytes): %s\n", s.ROM, len(romData), romInfo)
+	}
 	if m := romInfo.Mismatch(s.CPU, s.Motherboard); m != "" {
 		fmt.Fprintf(out, "Warning: %s; with these settings it will not start (try --cpu 68040 --chipset aga --motherboard %s).\n", m, romInfo.Machine)
 	}
@@ -362,6 +364,9 @@ func parseForwards(v string) (map[int]int, error) {
 // folder (WHDLoad, kickstart images, a Startup-Sequence that starts the
 // game) ahead of every other drive, and the game's folder as Game:.
 func (m *Machine) bootWHDLoad(s *config.Settings, rom amiga.ROMInfo, out io.Writer) error {
+	if rom.AROS {
+		return errors.New("WHDLoad needs a Kickstart ROM, 2.0 or later: choose one on the Machine tab")
+	}
 	if rom.Version < 37 {
 		return fmt.Errorf("WHDLoad needs Kickstart 2.0 or later; %s is %s", filepath.Base(s.ROM), rom)
 	}

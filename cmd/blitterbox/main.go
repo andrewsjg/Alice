@@ -51,13 +51,6 @@ func main() {
 			*name = *configPath
 		}
 	}
-	if s.ROM == "" {
-		fmt.Fprintf(os.Stderr, "Usage: blitterbox [--rom <kickstart.rom> [--df0 a.adf ...] [flags] | --config NAME]\n"+
-			"With no arguments blitterbox opens its configuration screen.\n")
-		flag.PrintDefaults()
-		os.Exit(1)
-	}
-
 	var logger io.Writer
 	if *verbose {
 		logger = os.Stdout

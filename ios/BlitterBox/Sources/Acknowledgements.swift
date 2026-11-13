@@ -16,7 +16,7 @@ struct AboutView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("BlitterBox \(version) (\(build))").font(.title2.weight(.semibold))
-                    Text("An emulator of the Commodore Amiga. Amiga is a trademark of its owners; BlitterBox is not affiliated with them. It comes with no Kickstart ROMs or Amiga software: you use your own.")
+                    Text("An emulator of the Commodore Amiga. Amiga is a trademark of its owners; BlitterBox is not affiliated with them. It comes with AROS, the free replacement for Kickstart; for Workbench and games, use your own Kickstart ROM and Amiga software.")
                         .foregroundStyle(.secondary)
                     Divider()
                     Text(acknowledgements)

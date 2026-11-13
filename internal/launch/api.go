@@ -41,6 +41,7 @@ type ROMReport struct {
 	Mismatch    string `json:"mismatch,omitempty"`    // these settings can't run it
 	Model       string `json:"model,omitempty"`       // the preset that can (A3000, A4000)
 	Version     int    `json:"version"`
+	AROS        bool   `json:"aros,omitempty"` // the built-in AROS, no Kickstart chosen
 }
 
 // WHDLoadReport is what WHDLoad games have to run with.
@@ -240,23 +241,20 @@ func apiStartup() Response {
 	d := config.Defaults()
 	resp.Settings = &d
 	if len(resp.Saved) == 0 {
-		resp.Status = "Choose a Kickstart ROM on the Machine tab, then Start (and Save, to keep it)"
+		resp.Status = "Start runs AROS, the free replacement for Kickstart: choose a Kickstart ROM on the Machine tab for Workbench and games"
 	}
 	return resp
 }
 
 func apiROMInfo(s *config.Settings) *ROMReport {
 	r := &ROMReport{}
-	if s.ROM == "" {
-		return r
-	}
 	data, err := amiga.LoadROM(s.ROM)
 	if err != nil {
 		r.Error = err.Error()
 		return r
 	}
 	info := amiga.IdentifyROM(data)
-	r.Description, r.Version = info.String(), info.Version
+	r.Description, r.Version, r.AROS = info.String(), info.Version, info.AROS
 	if m := info.Mismatch(s.CPU, s.Motherboard); m != "" {
 		r.Mismatch = m
 		r.Model = map[string]string{"a3000": "A3000", "a4000": "A4000"}[info.Machine]
@@ -267,11 +265,12 @@ func apiROMInfo(s *config.Settings) *ROMReport {
 // apiStart checks the settings can run and writes them to launch.conf, the
 // file the machine is started from.
 func apiStart(s *config.Settings, name string) (string, error) {
-	if s.ROM == "" {
-		return "", errors.New("choose a Kickstart ROM on the Machine tab first")
-	}
-	if r := apiROMInfo(s); r.Mismatch != "" {
+	r := apiROMInfo(s)
+	if r.Mismatch != "" {
 		return "", fmt.Errorf("%s. Click its model on the Machine tab, then Start", r.Mismatch)
+	}
+	if r.AROS && s.WHDLoad != "" {
+		return "", errors.New("WHDLoad needs a Kickstart ROM, 2.0 or later: choose one on the Machine tab")
 	}
 	if name != "" && slices.Contains(config.Saved(), name) {
 		config.SetLastUsed(name)

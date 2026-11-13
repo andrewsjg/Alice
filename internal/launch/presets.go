@@ -99,15 +99,17 @@ func Summarize(s config.Settings) Summary {
 	if sum.Model == "" {
 		parts[0] = s.CPU
 	}
-	if s.ROM != "" {
-		if data, err := amiga.LoadROM(s.ROM); err == nil {
-			info := amiga.IdentifyROM(data)
-			rel := info.Release()
-			if rel == "" {
-				rel = fmt.Sprintf("%d.%d", info.Version, info.Revision)
-			}
-			parts = append(parts, "Kickstart\u00a0"+rel) // kept together on a narrow line
+	if data, err := amiga.LoadROM(s.ROM); err == nil {
+		info := amiga.IdentifyROM(data)
+		rel := info.Release()
+		if rel == "" {
+			rel = fmt.Sprintf("%d.%d", info.Version, info.Revision)
 		}
+		name := "Kickstart\u00a0" + rel // kept together on a narrow line
+		if info.AROS {
+			name = "AROS"
+		}
+		parts = append(parts, name)
 	}
 	if s.WHDLoad != "" {
 		parts = append(parts, "WHDLoad")

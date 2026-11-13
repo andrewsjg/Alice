@@ -174,7 +174,7 @@ final class LauncherModel {
         let r = bridge.call(Request(op: "start", name: name, settings: settings))
         guard r.ok, let conf = r.config else {
             say(r.error ?? "Can't start", error: true)
-            if rom.mismatch != nil || settings.rom.isEmpty {
+            if rom.mismatch != nil || rom.aros == true {
                 tab = .machine
             }
             return

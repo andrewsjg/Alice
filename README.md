@@ -91,8 +91,11 @@ settings, with Mac pop-up menus, file dialogs and drag and drop of disks
 and hardfiles. `BLITTERBOX_NO_SWIFTUI=1 scripts/macos-app.sh` builds the app
 with BlitterBox's own configuration screen instead.
 
-You also need a **Kickstart ROM**; none is included. Amiga Forever (Cloanto)
-supplies the classic ROMs, and Hyperion sells Kickstart 3.2.
+For Workbench and games you also need a **Kickstart ROM**; none is included.
+Amiga Forever (Cloanto) supplies the classic ROMs, and Hyperion sells
+Kickstart 3.2. With no ROM chosen, BlitterBox runs its built-in
+[AROS](amiga/aros/README.md) ROM, the free replacement for Kickstart. It
+starts to AROS's boot screen, waiting for a disk; WHDLoad needs Kickstart.
 - Kickstart 1.3 (256 KB) runs Workbench 1.3.
 - Kickstart 3.2 runs Workbench 3.2: the A500/A600/A2000 version, or the
   A1200 one with the AGA chipset.

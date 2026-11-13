@@ -60,6 +60,7 @@ struct ROMDescription: Codable, Equatable {
     var mismatch: String?
     var model: String?
     var version = 0
+    var aros: Bool? // the built-in AROS: no Kickstart chosen
 }
 
 struct WHDLoadInfo: Codable, Equatable {

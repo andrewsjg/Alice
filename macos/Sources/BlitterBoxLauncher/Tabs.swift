@@ -28,6 +28,10 @@ struct MachineTab: View {
                 }
                 if let e = model.rom.error {
                     Warning(e)
+                } else if model.rom.aros == true {
+                    Label("None chosen: Start runs AROS, the free replacement for Kickstart. Workbench and most games need a Kickstart ROM.", systemImage: "info.circle")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 } else if let m = model.rom.mismatch {
                     HStack {
                         Warning(m)
@@ -329,7 +333,9 @@ struct WHDLoadTab: View {
                 }
             }
             Section {
-                if !s.rom.isEmpty, model.rom.error == nil, let d = model.rom.description {
+                if model.rom.aros == true {
+                    Warning("WHDLoad needs a Kickstart ROM, 2.0 or later: choose one on the Machine tab.")
+                } else if !s.rom.isEmpty, model.rom.error == nil, let d = model.rom.description {
                     if model.rom.version < 37 {
                         Warning("WHDLoad needs Kickstart 2.0 or later: this ROM is \(d).")
                     } else {

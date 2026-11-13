@@ -52,6 +52,7 @@ type launcher struct {
 
 	// The Kickstart ROM chosen, identified (romInfo for romPath).
 	romPath string
+	romRead bool // romInfo is for romPath ("" is the built-in AROS)
 	romInfo amiga.ROMInfo
 	romErr  error
 }
@@ -59,16 +60,14 @@ type launcher struct {
 // rom identifies the chosen Kickstart ROM, reading it again only when the
 // path changes.
 func (l *launcher) rom() (amiga.ROMInfo, error) {
-	if l.s.ROM != l.romPath {
-		l.romPath = l.s.ROM
+	if !l.romRead || l.s.ROM != l.romPath {
+		l.romPath, l.romRead = l.s.ROM, true
 		l.romInfo, l.romErr = amiga.ROMInfo{}, nil
-		if l.s.ROM != "" {
-			data, err := amiga.LoadROM(l.s.ROM)
-			if err != nil {
-				l.romErr = err
-			} else {
-				l.romInfo = amiga.IdentifyROM(data)
-			}
+		data, err := amiga.LoadROM(l.s.ROM)
+		if err != nil {
+			l.romErr = err
+		} else {
+			l.romInfo = amiga.IdentifyROM(data)
 		}
 	}
 	return l.romInfo, l.romErr
@@ -367,7 +366,9 @@ func (l *launcher) machineTab(x, y int) {
 	// can't run it.
 	if r, err := l.rom(); err != nil {
 		u.text(x, y+28, u.fit(err.Error(), 390), uiRed)
-	} else if l.s.ROM != "" {
+	} else if l.s.ROM == "" {
+		u.text(x, y+28, u.fit("None chosen: Start runs AROS, the free replacement for Kickstart", 390), uiDim)
+	} else {
 		if r.Mismatch(l.s.CPU, l.s.Motherboard) != "" {
 			model := map[string]string{"a3000": "A3000", "a4000": "A4000"}[r.Machine]
 			msg := "Kickstart " + r.Release() + " for the " + model + ":"
@@ -668,7 +669,9 @@ func (l *launcher) whdloadTab(x, y int) {
 	y += 38
 
 	// What the machine has for WHDLoad.
-	if r, err := l.rom(); err == nil && l.s.ROM != "" && r.Version < 37 {
+	if r, err := l.rom(); err == nil && r.AROS {
+		u.text(x-130, y, u.fit("WHDLoad needs a Kickstart ROM, 2.0 or later: choose one on the Machine tab.", 520), uiRed)
+	} else if err == nil && l.s.ROM != "" && r.Version < 37 {
 		u.text(x-130, y, u.fit("WHDLoad needs Kickstart 2.0 or later: this ROM is "+r.String()+".", 520), uiRed)
 	} else if err == nil && l.s.ROM != "" {
 		u.text(x-130, y, u.fit("Kickstart: "+r.String()+", which WHDLoad runs on.", 520), uiBlack)
