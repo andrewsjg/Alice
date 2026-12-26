@@ -7,7 +7,7 @@ struct MachineTab: View {
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        SettingsForm {
             Section {
                 LabeledContent("Model") {
                     HStack {
@@ -66,6 +66,7 @@ struct MachineTab: View {
                     Note(model.settings.fpu == "none" ? "68LC040: no FPU" : "The 68040's own FPU")
                 }
             }
+        } and: {
             Section {
                 Choice(title: "Chipset", value: $model.settings.chipset, options: [
                     ("Automatic", ""), ("OCS (A500)", "ocs"), ("ECS Agnus (A500 1 MB)", "ecs-agnus"),
@@ -85,7 +86,6 @@ struct MachineTab: View {
                 }
             }
         }
-        .settingsForm()
     }
 }
 
@@ -95,7 +95,7 @@ struct MemoryTab: View {
     var body: some View {
         @Bindable var model = model
         let s = model.settings
-        Form {
+        SettingsForm {
             Section {
                 Choice(title: "Chip RAM", value: $model.settings.chipRAM, options: [
                     ("Automatic", 0), ("512 KB", 512), ("1 MB", 1024), ("2 MB (AGA)", 2048),
@@ -121,6 +121,7 @@ struct MemoryTab: View {
                     ], other: { "\($0) MB" })
                 }
             }
+        } and: {
             Section {
                 if s.hasMotherboard {
                     Choice(title: "RTG card", value: $model.settings.rtg, options: [
@@ -138,7 +139,6 @@ struct MemoryTab: View {
                 Note("Chip RAM is shared with the custom chips; slow RAM is the A500 trapdoor expansion at $C00000; fast RAM is a Zorro II board. Some old games refuse to run with fast RAM under Kickstart 1.3 — turn it off for them. The RTG card is the uaegfx graphics card for Picasso96: install Picasso96 with its uaegfx driver.")
             }
         }
-        .settingsForm()
         .onChange(of: model.settings.motherboard) { _, _ in
             // The RTG card is on Zorro III with a motherboard, Zorro II without.
             if model.settings.hasMotherboard && model.settings.rtg > 0 && model.settings.rtg < 16 {
@@ -155,7 +155,7 @@ struct FloppyTab: View {
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        SettingsForm {
             Section {
                 ForEach(0..<4, id: \.self) { n in
                     let disks = model.settings.drives[n]
@@ -167,6 +167,7 @@ struct FloppyTab: View {
                     }
                 }
             }
+        } and: {
             Section {
                 Choice(title: "Drives", value: $model.settings.numDrives, options: [
                     ("As many as have disks", 0), ("1 (DF0:)", 1), ("2", 2), ("3", 3), ("4", 4),
@@ -176,7 +177,6 @@ struct FloppyTab: View {
                 Note("Drop a disk image on a drive to put it in. A zip of several disks inserts the boot disk; the rest go to Cmd+F11.")
             }
         }
-        .settingsForm()
     }
 }
 
@@ -218,7 +218,7 @@ struct HardDiskTab: View {
     var body: some View {
         let s = model.settings
         let partitions = s.hardfiles.count + s.dirs.count
-        Form {
+        SettingsForm {
             Section {
                 FileRow(title: "IDE master", target: "ide0", path: s.ide.first ?? "", types: hdfTypes) {
                     model.settings.ide = []
@@ -235,6 +235,7 @@ struct HardDiskTab: View {
             } footer: {
                 Note("IDE drives need a Rigid Disk Block; they go on Gayle, or the A4000's own interface.")
             }
+        } and: {
             Section("Hardfiles, host folders and SCSI disks") {
                 if drives.isEmpty {
                     Note("None. Add them below, or drop hardfiles and folders here.")
@@ -282,7 +283,6 @@ struct HardDiskTab: View {
                 Note("Plain hardfiles and RDB images both work. New Hardfile makes a blank disk with one partition: format it from Workbench (or with Format in a Shell) before use. It suits IDE and SCSI too, and a real Amiga's SCSI controller from a BlueSCSI's SD card. A folder appears as a volume named after it, and boots if it has S/Startup-Sequence. SCSI disks go on an A2091 for Amiga Unix (the first at ID 6, where it looks for its root); AmigaOS sees them too.")
             }
         }
-        .settingsForm()
     }
 
     private let newHardfileSizes = [100, 250, 500, 1024, 2048]
@@ -304,7 +304,7 @@ struct WHDLoadTab: View {
     var body: some View {
         let s = model.settings
         let w = model.whdload
-        Form {
+        SettingsForm {
             Section {
                 LabeledContent("Game") {
                     HStack {
@@ -332,6 +332,7 @@ struct WHDLoadTab: View {
                     return true
                 }
             }
+        } and: {
             Section {
                 if model.rom.aros == true {
                     Warning("WHDLoad needs a Kickstart ROM, 2.0 or later: choose one on the Machine tab.")
@@ -353,7 +354,6 @@ struct WHDLoadTab: View {
                 Note("A WHDLoad game boots straight in, with no Workbench needed: its .lha archive (unpacked once into \(w.home)/games, where its saves and high scores stay), its folder or its .slave. Dropping an .lha on the running Amiga starts it too. F10 quits the game. Most games want fast RAM and many AGA: the A1200 + fast preset suits them, with a Kickstart 3.x ROM.")
             }
         }
-        .settingsForm()
     }
 }
 
@@ -382,7 +382,7 @@ struct PortsTab: View {
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        SettingsForm {
             // The serial port is a TCP listener, on the loopback interface
             // unless given a host: on the iPad nothing could reach it.
             #if os(macOS)
@@ -408,6 +408,7 @@ struct PortsTab: View {
                     Text("10.0.2.15, through this computer; telnet to localhost 2323 reaches it.")
                 }
             }
+        } and: {
             Section("Joystick") {
                 Toggle(isOn: $model.settings.joyKeys) {
                     Text("Arrow keys and Right Ctrl/Alt (Ctrl+F12 toggles)")
@@ -433,7 +434,6 @@ struct PortsTab: View {
                 }
             }
         }
-        .settingsForm()
     }
 }
 
@@ -443,7 +443,7 @@ struct DisplayTab: View {
     var body: some View {
         @Bindable var model = model
         let here = "The folder Alice starts in"
-        Form {
+        SettingsForm {
             Section {
                 Choice(title: "Window size", value: $model.settings.scale, options: [
                     ("1×", 1), ("2×", 2), ("3×", 3), ("4×", 4),
@@ -455,6 +455,7 @@ struct DisplayTab: View {
                 Toggle("Start in warp mode (Cmd+W toggles)", isOn: $model.settings.warp)
                 Toggle("No sound", isOn: $model.settings.mute)
             }
+        } and: {
             Section {
                 FileRow(title: "Screenshots", target: "shots", path: model.settings.screenshotDir == "." ? "" : model.settings.screenshotDir,
                         folder: true, empty: here) {
@@ -466,6 +467,5 @@ struct DisplayTab: View {
                 }
             }
         }
-        .settingsForm()
     }
 }

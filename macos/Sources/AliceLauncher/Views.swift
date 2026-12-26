@@ -348,18 +348,53 @@ struct FooterButton: ButtonStyle {
     }
 }
 
-extension View {
-    // settingsForm is how each tab's Form looks. On iOS a row's buttons
-    // need a style of their own to be tapped one at a time (plain ones
-    // all fire together: Choose… with Clear, every model at once), and
-    // their icons one too (InlineLabel).
-    func settingsForm() -> some View {
-        #if os(macOS)
-        formStyle(.grouped)
-        #else
-        formStyle(.grouped).buttonStyle(.bordered).labelStyle(InlineLabel())
-        #endif
+// SettingsForm is a tab's settings, in two halves: one form, or on a Mac
+// window with the room, two side by side. (macOS stops a grouped form
+// growing at some 700 points, and wider rows would put the settings far
+// from their names.)
+struct SettingsForm<First: View, Second: View>: View {
+    @ViewBuilder let first: First
+    @ViewBuilder let and: Second
+
+    #if os(macOS)
+    // Two columns fit from twice the width the widest rows need (the
+    // models, the hard disk buttons), and grow no further than the forms do.
+    private let twoColumns: CGFloat = 1220
+    private let widest: CGFloat = 1440
+
+    var body: some View {
+        GeometryReader { g in
+            Group {
+                if g.size.width >= twoColumns {
+                    HStack(spacing: 0) {
+                        Form { first }
+                        Form { and }
+                    }
+                    .frame(maxWidth: widest)
+                } else {
+                    Form {
+                        first
+                        and
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden) // it would end at the columns' edges
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
+    #else
+    // On iOS a row's buttons need a style of their own to be tapped one at
+    // a time (plain ones all fire together: Choose… with Clear, every model
+    // at once), and their icons one too (InlineLabel).
+    var body: some View {
+        Form {
+            first
+            and
+        }
+        .formStyle(.grouped).buttonStyle(.bordered).labelStyle(InlineLabel())
+    }
+    #endif
 }
 
 #if !os(macOS)
