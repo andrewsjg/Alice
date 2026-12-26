@@ -1,0 +1,2 @@
+- goAmiga reference to the AHI disk in the iPad UI
+- Warp button on the interface (maybe clean up references to CMD-W etc?)

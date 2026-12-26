@@ -122,7 +122,7 @@ func TestLauncherAPI(t *testing.T) {
 }
 
 // TestHandleJSONKeys checks the answers' JSON keys, as the Swift screens
-// decode them (macos/Sources/BlitterBoxLauncher/Bridge.swift's Response):
+// decode them (macos/Sources/AliceLauncher/Bridge.swift's Response):
 // the Go names are not on the wire, so a rename must not change these.
 func TestHandleJSONKeys(t *testing.T) {
 	var got map[string]json.RawMessage

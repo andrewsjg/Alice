@@ -1,8 +1,8 @@
 // BlitterBox for iPadOS: the Go emulator (../../mobile, built into
-// Blitterbox.xcframework by scripts/ios-framework.sh) runs inside Ebitengine's
+// Alice.xcframework by scripts/ios-framework.sh) runs inside Ebitengine's
 // view controller, set up on the configuration screen it shares with the
 // Mac (Launcher.swift). ROMs, disks and hardfiles live in the app's
-// Documents folder, which the Files app shows as "On My iPad > BlitterBox".
+// Documents folder, which the Files app shows as "On My iPad > Alice".
 import Blitterbox
 import SwiftUI
 import UIKit

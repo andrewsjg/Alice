@@ -82,7 +82,7 @@ go build ./cmd/blitterbox
 
 Or install it with `go install github.com/andrewsjg/blitterbox/cmd/blitterbox@latest`.
 
-On macOS, `scripts/macos-app.sh` builds `BlitterBox.app`, an application
+On macOS, `scripts/macos-app.sh` builds `Alice.app`, an application
 bundle with its icon, which you can put in Applications. The
 bare binary shows the icon in the Dock too, and on Windows and Linux it is
 the window's icon. With Swift installed (Xcode or its command-line tools)
@@ -130,21 +130,21 @@ runs, the **Config** button (or Cmd+,) switches it off and returns here.
 
 ## The iPad
 
-BlitterBox also runs on the iPad (`ios/BlitterBox`), with the same
+BlitterBox also runs on the iPad (`ios/Alice`), with the same
 emulator and the Mac's SwiftUI configuration screen.
 
 **Building it.** You need Xcode and ebitenmobile:
 
 ```bash
 go install github.com/hajimehoshi/ebiten/v2/cmd/ebitenmobile@v2.10.4
-scripts/ios-framework.sh   # builds ios/Blitterbox.xcframework from ./mobile
-open ios/BlitterBox/BlitterBox.xcodeproj
+scripts/ios-framework.sh   # builds ios/Alice.xcframework from ./mobile
+open ios/Alice/Alice.xcodeproj
 ```
 
-Then build and run the BlitterBox scheme on your iPad or a simulator.
+Then build and run the Alice scheme on your iPad or a simulator.
 
 **Your files.** ROMs, disks, hardfiles and WHDLoad games live in the app's
-Documents folder: in the Files app, *On My iPad > BlitterBox*. Copy them
+Documents folder: in the Files app, *On My iPad > Alice*. Copy them
 there, or pick them from anywhere with Choose…, which copies a file from
 outside that folder into it. Settings name files relative to the folder,
 so they keep working when iOS moves the app.

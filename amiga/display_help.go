@@ -124,7 +124,7 @@ func (d *Display) renderHelp(w, h int, scale float64) {
 		text.Draw(img, str, f, op)
 	}
 	y := pad
-	put("BlitterBox keys", pad, y, helpTitle, helpFace((size+3)*scale))
+	put("Alice keys", pad, y, helpTitle, helpFace((size+3)*scale))
 	y += heading + 4
 	for _, sec := range helpSections {
 		put(sec.title, pad, y, helpTitle, face)

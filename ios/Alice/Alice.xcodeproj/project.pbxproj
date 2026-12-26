@@ -8,13 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* App.swift */; };
-		A10000000000000000000002 /* Blitterbox.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* Blitterbox.xcframework */; };
+		A10000000000000000000002 /* Alice.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* Alice.xcframework */; };
 		A10000000000000000000003 /* Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* Keyboard.swift */; };
 		A10000000000000000000004 /* Launcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* Launcher.swift */; };
-		A10000000000000000000005 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* Bridge.swift */; };
-		A10000000000000000000006 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* Model.swift */; };
-		A10000000000000000000007 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* Views.swift */; };
-		A10000000000000000000008 /* Tabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* Tabs.swift */; };
 		A10000000000000000000009 /* Pointer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Pointer.swift */; };
 		A1000000000000000000000A /* MachineBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* MachineBar.swift */; };
 		A1000000000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* Assets.xcassets */; };
@@ -22,19 +18,19 @@
 		A1000000000000000000000D /* Acknowledgements.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* Acknowledgements.swift */; };
 		A1000000000000000000000E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* PrivacyInfo.xcprivacy */; };
 		A1000000000000000000000F /* Acknowledgements.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* Acknowledgements.txt */; };
+		C9181F9630E043DD00DB6FAA /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9181F9330E043DD00DB6FAA /* Model.swift */; };
+		C9181F9730E043DD00DB6FAA /* Tabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9181F9430E043DD00DB6FAA /* Tabs.swift */; };
+		C9181F9830E043DD00DB6FAA /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9181F9530E043DD00DB6FAA /* Views.swift */; };
+		C9181F9930E043DD00DB6FAA /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9181F9230E043DD00DB6FAA /* Bridge.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
-		A20000000000000000000002 /* Blitterbox.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Blitterbox.xcframework; path = ../Blitterbox.xcframework; sourceTree = SOURCE_ROOT; };
+		A20000000000000000000002 /* Alice.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Alice.xcframework; path = ../Alice.xcframework; sourceTree = SOURCE_ROOT; };
 		A20000000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000004 /* Alice.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Alice.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000000000000000000005 /* Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keyboard.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* Launcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Launcher.swift; sourceTree = "<group>"; };
-		A20000000000000000000007 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Bridge.swift; path = ../../macos/Sources/BlitterBoxLauncher/Bridge.swift; sourceTree = SOURCE_ROOT; };
-		A20000000000000000000008 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Model.swift; path = ../../macos/Sources/BlitterBoxLauncher/Model.swift; sourceTree = SOURCE_ROOT; };
-		A20000000000000000000009 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Views.swift; path = ../../macos/Sources/BlitterBoxLauncher/Views.swift; sourceTree = SOURCE_ROOT; };
-		A20000000000000000000010 /* Tabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Tabs.swift; path = ../../macos/Sources/BlitterBoxLauncher/Tabs.swift; sourceTree = SOURCE_ROOT; };
 		A20000000000000000000011 /* Pointer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pointer.swift; sourceTree = "<group>"; };
 		A20000000000000000000012 /* MachineBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineBar.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -42,6 +38,10 @@
 		A20000000000000000000015 /* Acknowledgements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Acknowledgements.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A20000000000000000000017 /* Acknowledgements.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Acknowledgements.txt; sourceTree = "<group>"; };
+		C9181F9230E043DD00DB6FAA /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Bridge.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Bridge.swift; sourceTree = "<absolute>"; };
+		C9181F9330E043DD00DB6FAA /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Model.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Model.swift; sourceTree = "<absolute>"; };
+		C9181F9430E043DD00DB6FAA /* Tabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Tabs.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Tabs.swift; sourceTree = "<absolute>"; };
+		C9181F9530E043DD00DB6FAA /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Views.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Views.swift; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,7 +49,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000002 /* Blitterbox.xcframework in Frameworks */,
+				A10000000000000000000002 /* Alice.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,7 +65,7 @@
 				A20000000000000000000016 /* PrivacyInfo.xcprivacy */,
 				A20000000000000000000017 /* Acknowledgements.txt */,
 				A20000000000000000000013 /* Assets.xcassets */,
-				A20000000000000000000002 /* Blitterbox.xcframework */,
+				A20000000000000000000002 /* Alice.xcframework */,
 				A40000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -95,10 +95,10 @@
 		A40000000000000000000004 /* Shared with the Mac launcher */ = {
 			isa = PBXGroup;
 			children = (
-				A20000000000000000000007 /* Bridge.swift */,
-				A20000000000000000000008 /* Model.swift */,
-				A20000000000000000000009 /* Views.swift */,
-				A20000000000000000000010 /* Tabs.swift */,
+				C9181F9230E043DD00DB6FAA /* Bridge.swift */,
+				C9181F9330E043DD00DB6FAA /* Model.swift */,
+				C9181F9430E043DD00DB6FAA /* Tabs.swift */,
+				C9181F9530E043DD00DB6FAA /* Views.swift */,
 			);
 			name = "Shared with the Mac launcher";
 			sourceTree = "<group>";
@@ -133,7 +133,7 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 2730;
 			};
-			buildConfigurationList = A70000000000000000000001 /* Build configuration list for PBXProject "BlitterBox" */;
+			buildConfigurationList = A70000000000000000000001 /* Build configuration list for PBXProject "Alice" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -175,11 +175,11 @@
 				A10000000000000000000009 /* Pointer.swift in Sources */,
 				A1000000000000000000000C /* Joystick.swift in Sources */,
 				A1000000000000000000000A /* MachineBar.swift in Sources */,
+				C9181F9630E043DD00DB6FAA /* Model.swift in Sources */,
+				C9181F9730E043DD00DB6FAA /* Tabs.swift in Sources */,
+				C9181F9830E043DD00DB6FAA /* Views.swift in Sources */,
+				C9181F9930E043DD00DB6FAA /* Bridge.swift in Sources */,
 				A1000000000000000000000D /* Acknowledgements.swift in Sources */,
-				A10000000000000000000005 /* Bridge.swift in Sources */,
-				A10000000000000000000006 /* Model.swift in Sources */,
-				A10000000000000000000007 /* Views.swift in Sources */,
-				A10000000000000000000008 /* Tabs.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,6 +277,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QG5Y4Q35W5;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Alice;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
@@ -285,8 +286,8 @@
 					"@executable_path/Frameworks",
 				);
 				OTHER_LDFLAGS = "-lresolv";
-				PRODUCT_BUNDLE_IDENTIFIER = com.andrewsjg.blitterbox;
-				PRODUCT_MODULE_NAME = BlitterBoxApp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andrewsjg.alice;
+				PRODUCT_MODULE_NAME = AliceApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = 2;
 			};
@@ -299,6 +300,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = QG5Y4Q35W5;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Alice;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
@@ -307,8 +309,8 @@
 					"@executable_path/Frameworks",
 				);
 				OTHER_LDFLAGS = "-lresolv";
-				PRODUCT_BUNDLE_IDENTIFIER = com.andrewsjg.blitterbox;
-				PRODUCT_MODULE_NAME = BlitterBoxApp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andrewsjg.alice;
+				PRODUCT_MODULE_NAME = AliceApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = 2;
 			};
@@ -317,7 +319,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A70000000000000000000001 /* Build configuration list for PBXProject "BlitterBox" */ = {
+		A70000000000000000000001 /* Build configuration list for PBXProject "Alice" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A90000000000000000000001 /* Debug */,

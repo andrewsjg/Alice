@@ -1,4 +1,4 @@
-// The About sheet: BlitterBox's version and the licences of the software
+// The About sheet: Alice's version and the licences of the software
 // it is made with (Acknowledgements.txt, written by scripts/ios-framework.sh),
 // whose notices the BSD and Apache licences ask a binary to carry.
 import SwiftUI
@@ -15,8 +15,8 @@ struct AboutView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("BlitterBox \(version) (\(build))").font(.title2.weight(.semibold))
-                    Text("An emulator of the Commodore Amiga. Amiga is a trademark of its owners; BlitterBox is not affiliated with them. It comes with AROS, the free replacement for Kickstart; for Workbench and games, use your own Kickstart ROM and Amiga software.")
+                    Text("Alice \(version) (\(build))").font(.title2.weight(.semibold))
+                    Text("An emulator of the Commodore Amiga. Amiga is a trademark of its owners; Alice is not affiliated with them. It comes with AROS, the free replacement for Kickstart; for Workbench and games, use your own Kickstart ROM and Amiga software.")
                         .foregroundStyle(.secondary)
                     Divider()
                     Text(acknowledgements)
@@ -26,7 +26,7 @@ struct AboutView: View {
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .navigationTitle("About BlitterBox")
+            .navigationTitle("About Alice")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

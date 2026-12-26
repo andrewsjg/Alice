@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds BlitterBox.app: the blitterbox binary in a macOS application bundle with
+# Builds Alice.app: the blitterbox binary in a macOS application bundle with
 # its icon (icons/macOS), so it shows in Finder and the Dock and can be put in
 # /Applications. Run from the repository root; the app lands in the root.
 #
@@ -10,7 +10,7 @@
 #
 #   scripts/macos-app.sh
 set -e
-APP=BlitterBox.app
+APP=Alice.app
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
@@ -19,29 +19,29 @@ EXE=blitterbox
 MINOS=11.0
 if [ -z "$BLITTERBOX_NO_SWIFTUI" ] && command -v swift >/dev/null 2>&1; then
 	swift build -c release --package-path macos
-	cp "$(swift build -c release --package-path macos --show-bin-path)/BlitterBoxLauncher" "$WORK/"
-	EXE=BlitterBoxLauncher
+	cp "$(swift build -c release --package-path macos --show-bin-path)/AliceLauncher" "$WORK/"
+	EXE=AliceLauncher
 	MINOS=14.0
 fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$WORK/blitterbox" "$APP/Contents/MacOS/blitterbox"
-if [ "$EXE" = BlitterBoxLauncher ]; then
-	cp "$WORK/BlitterBoxLauncher" "$APP/Contents/MacOS/BlitterBoxLauncher"
+if [ "$EXE" = AliceLauncher ]; then
+	cp "$WORK/AliceLauncher" "$APP/Contents/MacOS/AliceLauncher"
 fi
-cp icons/macOS/BlitterBox.icns "$APP/Contents/Resources/BlitterBox.icns"
+cp icons/macOS/Alice.icns "$APP/Contents/Resources/Alice.icns"
 VERSION=$(git describe --tags --always 2>/dev/null || echo dev)
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleName</key><string>BlitterBox</string>
-	<key>CFBundleDisplayName</key><string>BlitterBox</string>
-	<key>CFBundleIdentifier</key><string>com.github.andrewsjg.blitterbox</string>
+	<key>CFBundleName</key><string>Alice</string>
+	<key>CFBundleDisplayName</key><string>Alice</string>
+	<key>CFBundleIdentifier</key><string>com.github.andrewsjg.alice</string>
 	<key>CFBundleExecutable</key><string>$EXE</string>
-	<key>CFBundleIconFile</key><string>BlitterBox</string>
+	<key>CFBundleIconFile</key><string>Alice</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>$VERSION</string>
 	<key>CFBundleVersion</key><string>$VERSION</string>

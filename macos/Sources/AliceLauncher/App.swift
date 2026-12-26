@@ -2,12 +2,12 @@ import AppKit
 import SwiftUI
 
 @main
-struct BlitterBoxApp: App {
+struct AliceApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @State private var model = LauncherModel()
 
     var body: some Scene {
-        Window("BlitterBox", id: "launcher") {
+        Window("Alice", id: "launcher") {
             LauncherView()
                 .environment(model)
                 .frame(minWidth: 860, minHeight: 560)

@@ -1,8 +1,8 @@
-BlitterBox is free software, made with the software below.
+Alice is free software, made with the software below.
 Their copyright notices and licences follow.
 
 
-== BlitterBox
+== Alice
 
 BSD 3-Clause License
 
@@ -516,7 +516,7 @@ provisions above, a recipient may use your version of this file under either
 the APL or the [___] License."
 
 
-== go-m68k (BlitterBox's CPU core, its m68k package)
+== go-m68k (Alice's CPU core, its m68k package)
 
 Copyright (c) 2018, Ryan Armstrong
 All rights reserved.
