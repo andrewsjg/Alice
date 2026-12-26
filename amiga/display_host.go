@@ -186,7 +186,7 @@ func (d *Display) screenshot() (string, error) {
 	if dir == "" {
 		dir = "."
 	}
-	path := filepath.Join(dir, time.Now().Format("blitterbox-20060102-150405.png"))
+	path := filepath.Join(dir, time.Now().Format("alice-20060102-150405.png"))
 	f, err := os.Create(path)
 	if err != nil {
 		return "", err
@@ -200,18 +200,18 @@ func (d *Display) screenshot() (string, error) {
 
 // ---- Save states ----
 
-// slotPath is state n's file; one saved before the rename keeps its
-// goamiga-N.state name.
+// slotPath is state n's file; one saved under an earlier name keeps its
+// blitterbox-N.state or goamiga-N.state.
 func (d *Display) slotPath(n int) string {
 	dir := d.StateDir
 	if dir == "" {
 		dir = "."
 	}
-	path := filepath.Join(dir, fmt.Sprintf("blitterbox-%d.state", n))
-	old := filepath.Join(dir, fmt.Sprintf("goamiga-%d.state", n))
-	if _, err := os.Stat(path); err != nil {
-		if _, err := os.Stat(old); err == nil {
-			return old
+	path := filepath.Join(dir, fmt.Sprintf("alice-%d.state", n))
+	for _, name := range []string{"alice", "blitterbox", "goamiga"} {
+		p := filepath.Join(dir, fmt.Sprintf("%s-%d.state", name, n))
+		if _, err := os.Stat(p); err == nil {
+			return p
 		}
 	}
 	return path

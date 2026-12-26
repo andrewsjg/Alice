@@ -3,9 +3,9 @@ package m68k_test
 import (
 	"testing"
 
-	"github.com/andrewsjg/blitterbox/m68k"
+	"github.com/andrewsjg/alice/m68k"
 
-	. "github.com/andrewsjg/blitterbox/m68k/m68ktest"
+	. "github.com/andrewsjg/alice/m68k/m68ktest"
 )
 
 func TestAbcd(t *testing.T) {

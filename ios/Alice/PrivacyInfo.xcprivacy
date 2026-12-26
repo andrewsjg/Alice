@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-BlitterBox's privacy manifest. It tracks no one and collects nothing.
+Alice's privacy manifest. It tracks no one and collects nothing.
 The APIs with required reasons it uses:
 - UserDefaults: where the on-screen keyboard and joystick were left.
 - File timestamps: the dates of files in folders shared with the Amiga

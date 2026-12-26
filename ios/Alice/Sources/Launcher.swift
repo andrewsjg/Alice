@@ -1,8 +1,8 @@
 // The iPad's half of the configuration screen shared with the Mac
-// (macos/Sources/BlitterBoxLauncher: LauncherView, LauncherModel, the tabs):
+// (macos/Sources/AliceLauncher: LauncherView, LauncherModel, the tabs):
 // its Bridge asks the Go code in-process, its MachineRunner runs the
 // machine in this app, and chooseFile shows the document picker.
-import Blitterbox
+import Alice
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -12,9 +12,9 @@ final class Bridge {
     func call(_ req: Request) -> Response {
         do {
             let json = String(decoding: try JSONEncoder().encode(req), as: UTF8.self)
-            return try JSONDecoder().decode(Response.self, from: Data(BlitterboxRequest(json).utf8))
+            return try JSONDecoder().decode(Response.self, from: Data(AliceRequest(json).utf8))
         } catch {
-            return Response(error: "BlitterBox: \(error.localizedDescription)")
+            return Response(error: "Alice: \(error.localizedDescription)")
         }
     }
 
@@ -37,7 +37,7 @@ enum Documents {
 final class MachineRunner {
     func run(config: String, name: String, model: LauncherModel) {
         var error: NSError?
-        guard BlitterboxStart(config, name, &error) else {
+        guard AliceStart(config, name, &error) else {
             model.say("Can't start: \(error?.localizedDescription ?? "unknown error")", error: true)
             return
         }
@@ -45,7 +45,7 @@ final class MachineRunner {
     }
 
     func stop() {
-        BlitterboxStop()
+        AliceStop()
     }
 }
 
@@ -63,7 +63,7 @@ func chooseFile(title: String, folder: Bool, types: [String] = [], start: String
         do {
             then(try importIntoDocuments(url))
         } catch {
-            print("BlitterBox: can't use \(url.lastPathComponent): \(error.localizedDescription)")
+            print("Alice: can't use \(url.lastPathComponent): \(error.localizedDescription)")
             cancelled()
         }
     }
@@ -135,9 +135,9 @@ private func topViewController() -> UIViewController? {
     return top
 }
 
-/// AppHost answers what the running machine asks of the app (BlitterboxHost),
+/// AppHost answers what the running machine asks of the app (AliceHost),
 /// on the main thread.
-final class AppHost: NSObject, BlitterboxHostProtocol {
+final class AppHost: NSObject, AliceHostProtocol {
     let model: LauncherModel
     weak var root: RootController?
 
@@ -157,8 +157,8 @@ final class AppHost: NSObject, BlitterboxHostProtocol {
     func chooseDisk(_ unit: Int) {
         DispatchQueue.main.async { [model] in
             chooseFile(title: "Insert disk in DF\(unit):", folder: false, types: diskTypes,
-                       cancelled: { BlitterboxDiskChosen("") }) { url in
-                BlitterboxDiskChosen(model.bridge.settingsPath(url))
+                       cancelled: { AliceDiskChosen("") }) { url in
+                AliceDiskChosen(model.bridge.settingsPath(url))
             }
         }
     }

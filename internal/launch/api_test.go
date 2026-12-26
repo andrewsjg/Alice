@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsjg/blitterbox/amiga"
-	"github.com/andrewsjg/blitterbox/internal/config"
+	"github.com/andrewsjg/alice/amiga"
+	"github.com/andrewsjg/alice/internal/config"
 )
 
 // apiCall sends requests to the launcher API and decodes the answers.
@@ -42,7 +42,7 @@ func apiCall(t *testing.T, reqs ...Request) []Response {
 func TestLauncherAPI(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Chdir(t.TempDir()) // no ./blitterbox.conf
+	t.Chdir(t.TempDir()) // no ./alice.conf
 
 	r := apiCall(t, Request{Op: "startup"})[0]
 	if !r.OK || r.Settings == nil || r.Settings.CPU != "68000" || len(r.Saved) != 0 {
@@ -148,11 +148,11 @@ func TestHandleJSONKeys(t *testing.T) {
 	}
 }
 
-// TestSetDir: with BlitterBox's folder set (the iPad's, where ~/.config
+// TestSetDir: with Alice's folder set (the iPad's, where ~/.config
 // can't be written), configurations are saved there.
 func TestSetDir(t *testing.T) {
 	t.Setenv("HOME", "/nonexistent")
-	dir := filepath.Join(t.TempDir(), "BlitterBox")
+	dir := filepath.Join(t.TempDir(), "Alice")
 	config.SetDir(dir)
 	defer config.SetDir("")
 	r := apiCall(t, Request{Op: "save", Name: "A4000", Settings: &config.Settings{}})[0]

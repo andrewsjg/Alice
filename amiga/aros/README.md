@@ -2,7 +2,7 @@
 
 `aros.rom` is the ROM of [AROS](https://aros.sourceforge.io), the free,
 open-source replacement for AmigaOS, built for the Amiga (amiga-m68k):
-exec.library 51.7 (16.8.2025). BlitterBox runs it when no Kickstart ROM
+exec.library 51.7 (16.8.2025). Alice runs it when no Kickstart ROM
 is chosen, so a machine starts without one; it shows AROS's boot screen,
 waiting for a disk to boot.
 

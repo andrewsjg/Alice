@@ -29,7 +29,7 @@ struct AliceApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
-        signal(SIGPIPE, SIG_IGN) // a blitterbox that has gone away is an error, not a crash
+        signal(SIGPIPE, SIG_IGN) // an alice that has gone away is an error, not a crash
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

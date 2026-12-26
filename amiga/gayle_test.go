@@ -94,7 +94,7 @@ func TestIDEIdentify(t *testing.T) {
 	for _, w := range id[27:47] {
 		model = append(model, byte(w>>8), byte(w))
 	}
-	if !strings.HasPrefix(string(model), "BlitterBox hardfile") {
+	if !strings.HasPrefix(string(model), "Alice hardfile") {
 		t.Errorf("model %q", model)
 	}
 }

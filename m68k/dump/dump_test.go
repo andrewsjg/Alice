@@ -4,10 +4,10 @@ import (
 	"io"
 	"os"
 
-	m68k "github.com/andrewsjg/blitterbox/m68k"
-	"github.com/andrewsjg/blitterbox/m68k/dump"
-	"github.com/andrewsjg/blitterbox/m68k/sim"
-	"github.com/andrewsjg/blitterbox/m68k/srec"
+	m68k "github.com/andrewsjg/alice/m68k"
+	"github.com/andrewsjg/alice/m68k/dump"
+	"github.com/andrewsjg/alice/m68k/sim"
+	"github.com/andrewsjg/alice/m68k/srec"
 )
 
 func loadSim(path string) *sim.Simulator {

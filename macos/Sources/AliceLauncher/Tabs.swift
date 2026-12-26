@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The settings tabs, as in the Ebitengine launcher (cmd/blitterbox/launcher.go).
+// The settings tabs, as in the Ebitengine launcher (cmd/alice/launcher.go).
 
 struct MachineTab: View {
     @Environment(LauncherModel.self) private var model
@@ -428,8 +428,8 @@ struct PortsTab: View {
             #endif
             Section("AHI sound") {
                 Toggle(isOn: $model.settings.amigaFiles) {
-                    Text("BlitterBox volume")
-                    Text("A read-only disk with BlitterBox's AHI driver: run BlitterBox:Install-AHI-Driver once, with AHI installed.")
+                    Text("Alice volume")
+                    Text("A read-only disk with Alice's AHI driver: run Alice:Install-AHI-Driver once, with AHI installed.")
                 }
             }
         }

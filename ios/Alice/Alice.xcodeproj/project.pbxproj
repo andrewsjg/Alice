@@ -119,7 +119,7 @@
 			dependencies = (
 			);
 			name = Alice;
-			productName = BlitterBox;
+			productName = Alice;
 			productReference = A20000000000000000000004 /* Alice.app */;
 			productType = "com.apple.product-type.application";
 		};

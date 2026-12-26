@@ -1,8 +1,8 @@
 package amiga
 
 import (
-	m68k "github.com/andrewsjg/blitterbox/m68k"
-	"github.com/andrewsjg/blitterbox/m68k/m68kmem"
+	m68k "github.com/andrewsjg/alice/m68k"
+	"github.com/andrewsjg/alice/m68k/m68kmem"
 )
 
 // Chip bus slot allocation (DMA cycle stealing).

@@ -54,7 +54,7 @@ type Settings struct {
 
 	ExactBus  bool `json:"exactBus"`  // the 68000's chip accesses timed one by one (cpubus.go)
 	Clipboard bool `json:"clipboard"` // share the clipboard with the host
-	// AmigaFiles mounts the BlitterBox volume: BlitterBox's files for the
+	// AmigaFiles mounts the Alice volume: Alice's files for the
 	// Amiga (its AHI driver).
 	AmigaFiles bool `json:"amigaFiles"`
 
@@ -91,7 +91,7 @@ func (l *List) Values() []string { return *l }
 // their defaults.
 func (s *Settings) Register(fs *flag.FlagSet) {
 	fs.StringVar(&s.ROM, "rom", s.ROM, "Path to Kickstart ROM file (default: the built-in AROS ROM)")
-	fs.StringVar(&s.WHDLoad, "whdload", s.WHDLoad, "Boot straight into a WHDLoad game: its .lha archive (unpacked once into ~/.config/blitterbox/whdload/games, where its saves stay), its folder or its .slave. Needs Kickstart 2.0 or later; WHDLoad is downloaded from whdload.de the first time. Kickstart images in the ROM's folder are given to games that need them")
+	fs.StringVar(&s.WHDLoad, "whdload", s.WHDLoad, "Boot straight into a WHDLoad game: its .lha archive (unpacked once into ~/.config/alice/whdload/games, where its saves stay), its folder or its .slave. Needs Kickstart 2.0 or later; WHDLoad is downloaded from whdload.de the first time. Kickstart images in the ROM's folder are given to games that need them")
 	fs.Var(&s.Drives[0], "df0", "ADF for DF0:; repeat to list more disks (Cmd+F11 swaps to the next, F11 chooses a file)")
 	fs.Var(&s.Drives[0], "disk", "same as --df0")
 	fs.Var(&s.Drives[1], "df1", "ADF for DF1: (connects the drive); repeat for more")
@@ -126,8 +126,8 @@ func (s *Settings) Register(fs *flag.FlagSet) {
 	fs.IntVar(&s.CPUSlotRAM, "cpuslotram", s.CPUSlotRAM, "Fast RAM on a CPU-slot (accelerator) card with --motherboard, in MB: 0 to 128, at $08000000; Kickstart finds it itself")
 	fs.IntVar(&s.Z3RAM, "z3ram", s.Z3RAM, "Zorro III fast RAM with --motherboard, in MB: 0 or a power of two from 16 to 1024")
 	fs.IntVar(&s.RTG, "rtg", s.RTG, "Fit the uaegfx RTG graphics card for Picasso96 (install it with its uaegfx driver), with this much video memory in MB: 1, 2 or 4 on Zorro II, or 16 to 1024 (a power of two) on Zorro III with --motherboard")
-	fs.BoolVar(&s.Clipboard, "clipboard", s.Clipboard, "Share the clipboard with this computer: text copied on either side can be pasted on the other (needs Kickstart 2.0 or later and clipboard.device in DEVS:; with no drives, BlitterBox fits its hard disk board for the helper)")
-	fs.BoolVar(&s.AmigaFiles, "amiga-files", s.AmigaFiles, "Mount the read-only BlitterBox volume, with BlitterBox's AHI driver and a script that installs it")
+	fs.BoolVar(&s.Clipboard, "clipboard", s.Clipboard, "Share the clipboard with this computer: text copied on either side can be pasted on the other (needs Kickstart 2.0 or later and clipboard.device in DEVS:; with no drives, Alice fits its hard disk board for the helper)")
+	fs.BoolVar(&s.AmigaFiles, "amiga-files", s.AmigaFiles, "Mount the read-only Alice volume, with Alice's AHI driver and a script that installs it")
 	fs.BoolVar(&s.ExactBus, "exact-bus", s.ExactBus, "Time a 68000's chip RAM and custom chip accesses one by one against the Copper and other DMA, as the real bus does; --exact-bus=false uses the faster, rougher forecast")
 	fs.BoolVar(&s.Overscan, "overscan", s.Overscan, "Show the overscan area (720x284) instead of the standard 640x256 window")
 	fs.IntVar(&s.Scale, "scale", s.Scale, "Window size multiplier (the emulated resolution is unchanged); reduced if it doesn't fit the screen")
@@ -152,7 +152,7 @@ func (s *Settings) Write(path string) error {
 	cp := s.clone()
 	cp.Register(fs)
 	var b strings.Builder
-	b.WriteString("# BlitterBox configuration\n")
+	b.WriteString("# Alice configuration\n")
 	fs.VisitAll(func(f *flag.Flag) {
 		if notSaved[f.Name] {
 			return
@@ -288,15 +288,15 @@ func Load(path string) (*Settings, error) {
 	return &s, nil
 }
 
-// dir is where SetDir put BlitterBox's own files, if it did.
+// dir is where SetDir put Alice's own files, if it did.
 var dir string
 
-// SetDir puts BlitterBox's own files in d, for where ~/.config can't be
+// SetDir puts Alice's own files in d, for where ~/.config can't be
 // written (the iPad).
 func SetDir(d string) { dir = d }
 
-// Dir is the folder for BlitterBox's own files: ~/.config/blitterbox,
-// unless SetDir said otherwise. goAmiga's folder from before the rename,
+// Dir is the folder for Alice's own files: ~/.config/alice, unless SetDir
+// said otherwise. The folder from before a rename, ~/.config/blitterbox or
 // ~/.config/goamiga, moves there the first time.
 func Dir() string {
 	if dir != "" {
@@ -304,22 +304,30 @@ func Dir() string {
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return ".blitterbox"
+		return ".alice"
 	}
-	d := filepath.Join(home, ".config", "blitterbox")
-	MoveOld(filepath.Join(home, ".config", "goamiga"), d)
+	d := filepath.Join(home, ".config", "alice")
+	MoveOld(d, filepath.Join(home, ".config", "blitterbox"), filepath.Join(home, ".config", "goamiga"))
 	return d
 }
 
-// MoveOld moves old, a folder of goAmiga's from before the rename to
-// BlitterBox, to d, unless d is there already; its settings file,
-// goamiga.conf, becomes blitterbox.conf.
-func MoveOld(old, d string) {
+// MoveOld moves the first of olds there is, folders from before the
+// emulator's renames (newest first), to d, unless d is there already; its
+// settings file, blitterbox.conf or goamiga.conf, becomes alice.conf.
+func MoveOld(d string, olds ...string) {
 	if _, err := os.Stat(d); err == nil {
 		return
 	}
-	if os.Rename(old, d) == nil {
-		os.Rename(filepath.Join(d, "goamiga.conf"), filepath.Join(d, "blitterbox.conf"))
+	for _, old := range olds {
+		if os.Rename(old, d) != nil {
+			continue
+		}
+		for _, name := range []string{"blitterbox.conf", "goamiga.conf"} {
+			if os.Rename(filepath.Join(d, name), filepath.Join(d, "alice.conf")) == nil {
+				break
+			}
+		}
+		return
 	}
 }
 

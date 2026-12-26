@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/andrewsjg/blitterbox/m68k/m68ktest"
+	"github.com/andrewsjg/alice/m68k/m68ktest"
 )
 
 func TestSim(t *testing.T) {

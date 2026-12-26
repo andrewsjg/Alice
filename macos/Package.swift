@@ -1,8 +1,8 @@
 // swift-tools-version:5.10
 // Alice's native configuration screen for macOS. scripts/macos-app.sh
-// builds it as Alice.app's executable, with the blitterbox binary beside
-// it; it asks blitterbox --launcher-api for everything about settings and
-// starts the machine as a blitterbox run.
+// builds it as Alice.app's executable, with the alice binary beside
+// it; it asks alice --launcher-api for everything about settings and
+// starts the machine as an alice run.
 import PackageDescription
 
 let package = Package(

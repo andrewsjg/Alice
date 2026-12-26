@@ -12,7 +12,7 @@ import (
 	"os"
 	"slices"
 
-	m68k "github.com/andrewsjg/blitterbox/m68k"
+	m68k "github.com/andrewsjg/alice/m68k"
 )
 
 // Save states: the whole machine between two instructions, so a loaded
@@ -31,10 +31,12 @@ import (
 // line's rendering scratch, which is rebuilt as the frame is drawn.
 
 const (
-	stateMagic   = "BlitterBox state\n"
-	oldMagic     = "goAmiga state\n" // states saved before the rename
-	stateVersion = 23                // 20: the RTG pointer, the clipboard helper; 21: AHI; 22: the Copper's pending restart; 23: sprites' armed display
+	stateMagic   = "Alice state\n"
+	stateVersion = 23 // 20: the RTG pointer, the clipboard helper; 21: AHI; 22: the Copper's pending restart; 23: sprites' armed display
 )
+
+// oldMagics are of states saved under the emulator's earlier names.
+var oldMagics = []string{"BlitterBox state\n", "goAmiga state\n"}
 
 // stateCodec writes or reads the fields of a state in order.
 type stateCodec struct {
@@ -156,18 +158,16 @@ func (a *Amiga) SaveState(w io.Writer) error {
 func (a *Amiga) LoadState(r io.Reader) error {
 	zr, err := gzip.NewReader(r)
 	if err != nil {
-		return fmt.Errorf("not a BlitterBox state: %w", err)
+		return fmt.Errorf("not an Alice state: %w", err)
 	}
 	s := &stateCodec{load: true, r: bufio.NewReader(zr)}
-	magic := make([]byte, len(oldMagic))
-	s.raw(magic)
-	if s.err == nil && string(magic) != oldMagic {
-		rest := make([]byte, len(stateMagic)-len(oldMagic))
-		s.raw(rest)
-		magic = append(magic, rest...)
+	var magic []byte // a line
+	for c := []byte{0}; s.err == nil && c[0] != '\n' && len(magic) < 32; {
+		s.raw(c)
+		magic = append(magic, c[0])
 	}
-	if s.err != nil || string(magic) != stateMagic && string(magic) != oldMagic {
-		return errors.New("not a BlitterBox state")
+	if s.err != nil || string(magic) != stateMagic && !slices.Contains(oldMagics, string(magic)) {
+		return errors.New("not an Alice state")
 	}
 	a.ahead = runAhead{}
 	a.state(s)
@@ -185,7 +185,7 @@ func (a *Amiga) state(s *stateCodec) {
 	version := int64(stateVersion)
 	num(s, &version)
 	if s.load && version != stateVersion {
-		s.err = fmt.Errorf("state version %d, this BlitterBox reads version %d", version, stateVersion)
+		s.err = fmt.Errorf("state version %d, this Alice reads version %d", version, stateVersion)
 		return
 	}
 	s.check("ROM checksum", int64(a.romChecksum()))

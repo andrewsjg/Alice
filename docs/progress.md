@@ -27,7 +27,7 @@ verified. Longer investigations get their own write-up in `docs/`.
   III RAM.
 - RTG: the uaegfx card for Picasso96 2.0 (`--rtg MB`), on Zorro II or III.
   Workbench runs on it in 8-, 16- and 32-bit modes.
-- The iPad: the same emulator in an iPadOS app (`ios/BlitterBox`), with
+- The iPad: the same emulator in an iPadOS app (`ios/Alice`), with
   the Mac's configuration screen, touch as a trackpad, an on-screen A500
   keyboard and the Magic Keyboard's trackpad as the mouse.
 
@@ -60,6 +60,23 @@ verified. Longer investigations get their own write-up in `docs/`.
 6. **Safety nets.** CPU access violations are dropped rather than raised
    (`busErrorCount`); with the open-bus Mapper they should not occur.
    Real bus errors exist only for the A3000/A4000's bus timeout.
+
+## 2026-12-26 — Alice: the name
+
+BlitterBox is now Alice: the apps, the Go module
+(`github.com/andrewsjg/alice`), the command (`cmd/alice`), the iPad
+framework's module, the `ALICE_*` environment variables, and the files. The
+volume with the AHI driver is now `Alice:`. The Amiga still sees
+goamiga.device, goamiga.audio and its GOAMIGA modes, so installed systems
+find them.
+
+`~/.config/blitterbox` (or `~/.config/goamiga`) moves to `~/.config/alice`
+the first time, `./blitterbox.conf` is still read, and old save states
+(magic `BlitterBox state`, `blitterbox-N.state`) still load. States hold
+addresses in the boards' ROMs, so the shorter name is padded there to the
+room the old one took (`nameStr`).
+
+Entries below keep the names of their time.
 
 ## 2026-11-04 — Indiana Jones and the Fate of Atlantis: SPRxDATA arms, it doesn't start DMA
 

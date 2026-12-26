@@ -6,7 +6,7 @@ import (
 	"io"
 	"sync"
 
-	"github.com/andrewsjg/blitterbox/m68k/m68kmem"
+	"github.com/andrewsjg/alice/m68k/m68kmem"
 )
 
 // Network board: a Zorro II board whose ROM adds bsdsocket.library, the
@@ -189,8 +189,8 @@ func (n *netBoard) buildROM(base uint32) {
 	s.addr("idString")
 	s.addr("init")
 	s.str("libName", "bsdsocket.library")
-	s.str("idString", "bsdsocket.library 4.0 (11.10.2026) BlitterBox host sockets\r\n")
-	s.str("diagName", "BlitterBox network")
+	s.nameStr("idString", "bsdsocket.library 4.0 (11.10.2026) Alice host sockets\r\n")
+	s.nameStr("diagName", "Alice network")
 	s.align(4)
 	s.label("diagEnd")
 

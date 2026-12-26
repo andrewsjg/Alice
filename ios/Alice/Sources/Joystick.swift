@@ -2,7 +2,7 @@
 // hold the machine bar's joystick button to choose) on the left and its
 // two buttons on the right, slightly see-through over the picture. Each part
 // has a grip to drag it somewhere else, and stays there.
-import Blitterbox
+import Alice
 import UIKit
 
 /// MovablePad is one part of the on-screen joystick. Its grip, above it,
@@ -185,19 +185,19 @@ final class StickPad: MovablePad {
                 y = sin(way).rounded()
             }
             lightArms(x: x, y: y)
-            BlitterboxJoystickStick(Double(x), Double(y))
+            AliceJoystickStick(Double(x), Double(y))
             return
         }
         if d > r { v = CGPoint(x: v.x * r / d, y: v.y * r / d) }
         knob.center = CGPoint(x: well.center.x + v.x, y: well.center.y + v.y)
-        BlitterboxJoystickStick(Double(v.x / r), Double(v.y / r))
+        AliceJoystickStick(Double(v.x / r), Double(v.y / r))
     }
 
     override func letGo() {
         finger = nil
         UIView.animate(withDuration: 0.1) { self.knob.center = self.well.center }
         lightArms(x: 0, y: 0)
-        BlitterboxJoystickStick(0, 0)
+        AliceJoystickStick(0, 0)
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -253,7 +253,7 @@ final class ButtonsPad: MovablePad {
         var now = [false, false]
         for (_, b) in fingers.values { if let b { now[b] = true } }
         for i in 0..<2 {
-            if now[i] != down[i] { BlitterboxJoystickButton(i, now[i]) }
+            if now[i] != down[i] { AliceJoystickButton(i, now[i]) }
             buttons[i].backgroundColor = now[i] ? Palette.held : Palette.key
         }
         down = now

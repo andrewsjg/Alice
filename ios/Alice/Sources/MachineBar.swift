@@ -3,11 +3,11 @@
 // lights, the keyboard, the joystick, warp, Reset, Power and Settings, floating over the
 // bottom of the picture. It fades to a small handle when left alone, and
 // the machine's notes show above it.
-import Blitterbox
+import Alice
 import SwiftUI
 
 /// MachineStatus is the machine's status bar (amiga.Status, from
-/// BlitterboxStatus).
+/// AliceStatus).
 struct MachineStatus: Decodable, Equatable {
     struct Light: Decodable, Equatable, Identifiable {
         var label: String
@@ -49,7 +49,7 @@ final class MachineBarModel {
     }
 
     private func poll() {
-        let json = BlitterboxStatus()
+        let json = AliceStatus()
         let s = json.isEmpty ? nil : try? JSONDecoder().decode(MachineStatus.self, from: Data(json.utf8))
         if s == status { return }
         if status == nil, s != nil {
@@ -128,9 +128,9 @@ struct MachineBar: View {
                             titleVisibility: .visible) {
             switch confirming {
             case .power:
-                Button("Power Cycle", systemImage: "power", role: .destructive) { BlitterboxPowerCycle() }
+                Button("Power Cycle", systemImage: "power", role: .destructive) { AlicePowerCycle() }
             case .settings:
-                Button("Switch Off", systemImage: "gearshape", role: .destructive) { BlitterboxChangeSettings() }
+                Button("Switch Off", systemImage: "gearshape", role: .destructive) { AliceChangeSettings() }
             case nil:
                 EmptyView()
             }
@@ -148,10 +148,10 @@ struct MachineBar: View {
             ForEach(s.lights) { l in
                 if l.unit >= 0 {
                     // A drive: tap to insert a disk, touch and hold to eject it.
-                    Button { tapped { BlitterboxInsertDisk(l.unit) } } label: { DriveLight(light: l) }
+                    Button { tapped { AliceInsertDisk(l.unit) } } label: { DriveLight(light: l) }
                         .contextMenu {
-                            Button("Insert Disk…", systemImage: "square.and.arrow.down") { BlitterboxInsertDisk(l.unit) }
-                            Button("Eject", systemImage: "eject") { BlitterboxEject(l.unit) }
+                            Button("Insert Disk…", systemImage: "square.and.arrow.down") { AliceInsertDisk(l.unit) }
+                            Button("Eject", systemImage: "eject") { AliceEject(l.unit) }
                                 .disabled(l.disk == nil)
                         }
                         .accessibilityLabel("DF\(l.unit): \(l.disk ?? "empty")")
@@ -173,8 +173,8 @@ struct MachineBar: View {
                     }
                 }
             ControlButton("hare", s.warp ? "Turn warp off" : "Warp", tint: s.warp ? .yellow : .white,
-                          on: s.warp) { tapped { BlitterboxToggleWarp() } }
-            ControlButton("arrow.counterclockwise", "Reset") { tapped { BlitterboxReset() } }
+                          on: s.warp) { tapped { AliceToggleWarp() } }
+            ControlButton("arrow.counterclockwise", "Reset") { tapped { AliceReset() } }
             ControlButton("power", "Power cycle", tint: .red) { confirming = .power }
             ControlButton("gearshape", "Settings") { confirming = .settings }
         }

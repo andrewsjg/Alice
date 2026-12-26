@@ -5,10 +5,10 @@ package main
 import (
 	"github.com/hajimehoshi/ebiten/v2"
 
-	"github.com/andrewsjg/blitterbox/icons"
+	"github.com/andrewsjg/alice/icons"
 )
 
-// setIcon gives the window BlitterBox's icon (Windows and Linux use it).
+// setIcon gives the window Alice's icon (Windows and Linux use it).
 func setIcon() {
 	ebiten.SetWindowIcon(icons.Window())
 }

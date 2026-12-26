@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsjg/blitterbox/internal/whdload"
+	"github.com/andrewsjg/alice/internal/whdload"
 )
 
 // WHDLoad (whdload.de, free) and game installs (whdload.de/games, each a

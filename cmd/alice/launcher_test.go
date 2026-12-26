@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/andrewsjg/blitterbox/internal/config"
+	"github.com/andrewsjg/alice/internal/config"
 )
 
 // No text on any tab of the configuration screen runs past the panel it

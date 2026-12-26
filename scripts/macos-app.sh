@@ -1,11 +1,11 @@
 #!/bin/sh
-# Builds Alice.app: the blitterbox binary in a macOS application bundle with
+# Builds Alice.app: the alice binary in a macOS application bundle with
 # its icon (icons/macOS), so it shows in Finder and the Dock and can be put in
 # /Applications. Run from the repository root; the app lands in the root.
 #
 # With Swift (Xcode or its command-line tools) the app opens on the native
-# SwiftUI configuration screen in macos/, which starts blitterbox beside it;
-# without, or with BLITTERBOX_NO_SWIFTUI=1, blitterbox itself is the app and
+# SwiftUI configuration screen in macos/, which starts alice beside it;
+# without, or with ALICE_NO_SWIFTUI=1, alice itself is the app and
 # shows its own.
 #
 #   scripts/macos-app.sh
@@ -14,10 +14,10 @@ APP=Alice.app
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-go build -o "$WORK/blitterbox" ./cmd/blitterbox
-EXE=blitterbox
+go build -o "$WORK/alice" ./cmd/alice
+EXE=alice
 MINOS=11.0
-if [ -z "$BLITTERBOX_NO_SWIFTUI" ] && command -v swift >/dev/null 2>&1; then
+if [ -z "$ALICE_NO_SWIFTUI" ] && command -v swift >/dev/null 2>&1; then
 	swift build -c release --package-path macos
 	cp "$(swift build -c release --package-path macos --show-bin-path)/AliceLauncher" "$WORK/"
 	EXE=AliceLauncher
@@ -26,7 +26,7 @@ fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$WORK/blitterbox" "$APP/Contents/MacOS/blitterbox"
+cp "$WORK/alice" "$APP/Contents/MacOS/alice"
 if [ "$EXE" = AliceLauncher ]; then
 	cp "$WORK/AliceLauncher" "$APP/Contents/MacOS/AliceLauncher"
 fi

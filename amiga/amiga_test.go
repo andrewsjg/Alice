@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	m68k "github.com/andrewsjg/blitterbox/m68k"
+	m68k "github.com/andrewsjg/alice/m68k"
 )
 
 // createTestAmiga creates a minimal Amiga with a valid ROM for testing.

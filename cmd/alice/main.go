@@ -7,8 +7,8 @@ import (
 	"io"
 	"os"
 
-	"github.com/andrewsjg/blitterbox/internal/config"
-	"github.com/andrewsjg/blitterbox/internal/launch"
+	"github.com/andrewsjg/alice/internal/config"
+	"github.com/andrewsjg/alice/internal/launch"
 )
 
 func main() {
@@ -21,7 +21,7 @@ func main() {
 	launcher := flag.Bool("launcher", false, "Open the configuration screen (as with no arguments at all)")
 	api := flag.Bool("launcher-api", false, "Answer a native configuration screen's JSON requests on stdin (Alice.app's launcher)")
 	name := flag.String("name", "", "Configuration name for the window title (default: --config's, if it names a saved one)")
-	configPath := flag.String("config", "", "Settings file (key = value per line, keys are these flag names) or the name of a saved configuration; default ./blitterbox.conf or ~/.config/blitterbox/blitterbox.conf")
+	configPath := flag.String("config", "", "Settings file (key = value per line, keys are these flag names) or the name of a saved configuration; default ./alice.conf or ~/.config/alice/alice.conf")
 	flag.Parse()
 
 	if *api {

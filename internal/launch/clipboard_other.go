@@ -2,7 +2,7 @@
 
 package launch
 
-import "github.com/andrewsjg/blitterbox/amiga"
+import "github.com/andrewsjg/alice/amiga"
 
 // hostClipboard: clipboard sharing is for macOS for now (not iOS).
 func hostClipboard() amiga.HostClipboard { return nil }

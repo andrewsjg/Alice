@@ -1,4 +1,4 @@
-module github.com/andrewsjg/blitterbox
+module github.com/andrewsjg/alice
 
 go 1.25.0
 

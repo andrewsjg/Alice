@@ -102,26 +102,26 @@ struct ConfigSummary: Decodable, Equatable {
 }
 
 #if os(macOS)
-// Bridge talks to blitterbox --launcher-api: one JSON line out, one back.
+// Bridge talks to alice --launcher-api: one JSON line out, one back.
 // (The iPad app's Bridge asks the Go code in-process.)
 final class Bridge {
-    let blitterbox: URL
+    let alice: URL
     private var process: Process?
     private var input: FileHandle?
     private var output: FileHandle?
     private var buffer = Data()
 
     init() {
-        if let env = ProcessInfo.processInfo.environment["BLITTERBOX_BIN"] {
-            blitterbox = URL(fileURLWithPath: env)
+        if let env = ProcessInfo.processInfo.environment["ALICE_BIN"] {
+            alice = URL(fileURLWithPath: env)
         } else {
-            blitterbox = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("blitterbox")
+            alice = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("alice")
         }
     }
 
     private func start() throws {
         let p = Process()
-        p.executableURL = blitterbox
+        p.executableURL = alice
         p.arguments = ["--launcher-api"]
         p.currentDirectoryURL = Bridge.workingDirectory
         let inPipe = Pipe(), outPipe = Pipe()
@@ -132,7 +132,7 @@ final class Bridge {
         (process, input, output, buffer) = (p, inPipe.fileHandleForWriting, outPipe.fileHandleForReading, Data())
     }
 
-    // The folder blitterbox runs in: where the app was started, unless that is
+    // The folder alice runs in: where the app was started, unless that is
     // the root (as from the Finder), then the home folder.
     static var workingDirectory: URL {
         let cwd = FileManager.default.currentDirectoryPath
@@ -156,13 +156,13 @@ final class Bridge {
                 let more = output!.availableData // what has come, waiting for some
                 guard !more.isEmpty else {
                     process = nil
-                    return Response(error: "blitterbox stopped answering")
+                    return Response(error: "alice stopped answering")
                 }
                 buffer.append(more)
             }
         } catch {
             process = nil
-            return Response(error: "blitterbox (\(blitterbox.path)): \(error.localizedDescription)")
+            return Response(error: "alice (\(alice.path)): \(error.localizedDescription)")
         }
     }
 

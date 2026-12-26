@@ -156,12 +156,12 @@ type ahiState struct {
 
 // ahiStrings are the GetAttr strings, in the board's ROM.
 var ahiStrings = []struct{ label, text string }{
-	{"ahiAuthor", "BlitterBox"},
-	{"ahiCopyright", "Free (part of BlitterBox)"},
+	{"ahiAuthor", "Alice"},
+	{"ahiCopyright", "Free (part of Alice)"},
 	{"ahiVersion", "goamiga.audio 6.0 (23.10.2026)"},
-	{"ahiAnnotation", "Plays on the computer BlitterBox runs on"},
+	{"ahiAnnotation", "Plays on the computer Alice runs on"},
 	{"ahiOutput", "Host"},
-	{"ahiSlaveName", "BlitterBox AHI"},
+	{"ahiSlaveName", "Alice AHI"},
 }
 
 // buildAHIROM adds the driver's board code: the entry its library jumps
@@ -197,7 +197,7 @@ func buildAHIROM(s *asm68k, base uint32) {
 	s.rts()
 
 	for _, str := range ahiStrings {
-		s.str(str.label, str.text)
+		s.nameStr(str.label, str.text)
 	}
 
 	// The mixing process: a segment.
@@ -939,32 +939,32 @@ func (o *ahiOut) peak() float64 {
 	return p
 }
 
-// AmigaFiles are the files BlitterBox offers the Amiga on its "BlitterBox"
+// AmigaFiles are the files Alice offers the Amiga on its "Alice"
 // volume: the AHI driver and its mode file, a script that installs them,
 // and a ReadMe. Paths are the volume's, slash-separated.
 func AmigaFiles() map[string][]byte {
-	script := `; Installs BlitterBox's AHI driver, so AHI programs play on this computer.
+	script := `; Installs Alice's AHI driver, so AHI programs play on this computer.
 ; AHI itself must be installed first: Aminet driver/audio/m68k-amigaos-ahiusr.lha
 If NOT EXISTS DEVS:AHI
   Echo "AHI isn't installed: install it first (Aminet driver/audio/m68k-amigaos-ahiusr.lha)."
   Quit 5
 EndIf
-Copy BlitterBox:Devs/AHI/goamiga.audio DEVS:AHI/ QUIET
-Copy BlitterBox:Devs/AudioModes/GOAMIGA DEVS:AudioModes/ QUIET
+Copy Alice:Devs/AHI/goamiga.audio DEVS:AHI/ QUIET
+Copy Alice:Devs/AudioModes/GOAMIGA DEVS:AudioModes/ QUIET
 If EXISTS C:AddAudioModes
   C:AddAudioModes QUIET
 EndIf
-Echo "BlitterBox's AHI driver is installed. In Prefs/AHI, choose a GOAMIGA mode for each unit."
+Echo "Alice's AHI driver is installed. In Prefs/AHI, choose a GOAMIGA mode for each unit."
 `
-	readme := `BlitterBox's files for the Amiga
+	readme := `Alice's files for the Amiga
 ================================
 
 Install-AHI-Driver
-  Installs goamiga.audio, an AHI driver that plays on the computer BlitterBox
+  Installs goamiga.audio, an AHI driver that plays on the computer Alice
   runs on, and its modes (GOAMIGA:16 bit stereo++ and others). Install
   AHI first (Aminet: driver/audio/m68k-amigaos-ahiusr.lha), then run
-  "Execute BlitterBox:Install-AHI-Driver" in a Shell, and choose a GOAMIGA
-  mode for each unit in Prefs/AHI. The driver needs BlitterBox's hard disk
+  "Execute Alice:Install-AHI-Driver" in a Shell, and choose a GOAMIGA
+  mode for each unit in Prefs/AHI. The driver needs Alice's hard disk
   board (any hardfile or shared folder), as this volume does.
 `
 	return map[string][]byte{

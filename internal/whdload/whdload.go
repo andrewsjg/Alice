@@ -3,7 +3,7 @@
 // starts the game, and the game's own folder, unpacked from its archive
 // once and kept (saves and high scores stay with it).
 //
-// Everything lives in a home folder (by default ~/.config/blitterbox/whdload):
+// Everything lives in a home folder (by default ~/.config/alice/whdload):
 //
 //	WHDLoad          the WHDLoad command (from WHDLoad_usr.lha)
 //	Kickstarts/      the .RTB relocation tables (from Aminet's skick346.lha)
@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andrewsjg/blitterbox/internal/lha"
+	"github.com/andrewsjg/alice/internal/lha"
 )
 
 // Where WHDLoad and the kickstart relocation tables come from.
@@ -119,7 +119,7 @@ func fetchAndUnpack(url string) (string, error) {
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("%s: %s", url, resp.Status)
 	}
-	f, err := os.CreateTemp("", "blitterbox-*.lha")
+	f, err := os.CreateTemp("", "alice-*.lha")
 	if err != nil {
 		return "", err
 	}
@@ -129,7 +129,7 @@ func fetchAndUnpack(url string) (string, error) {
 		return "", err
 	}
 	f.Close()
-	dir, err := os.MkdirTemp("", "blitterbox-whdload")
+	dir, err := os.MkdirTemp("", "alice-whdload")
 	if err != nil {
 		return "", err
 	}

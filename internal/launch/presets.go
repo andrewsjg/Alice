@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/andrewsjg/blitterbox/amiga"
-	"github.com/andrewsjg/blitterbox/internal/config"
+	"github.com/andrewsjg/alice/amiga"
+	"github.com/andrewsjg/alice/internal/config"
 )
 
 // Presets set up the common models (the ROM stays as chosen).

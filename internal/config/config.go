@@ -1,4 +1,4 @@
-// Package config reads blitterbox settings files.
+// Package config reads alice settings files.
 package config
 
 import (
@@ -27,13 +27,14 @@ import (
 var pathKeys = map[string]bool{"tape": true, "scsi": true, "dir": true, "ide": true, "rom": true, "df0": true, "disk": true, "df1": true, "df2": true, "df3": true, "hdf": true, "screenshot-dir": true, "state-dir": true, "load-state": true}
 
 // Find returns the config file to use: the one named, else
-// ./blitterbox.conf (or, from before the rename, ./goamiga.conf), else
-// blitterbox.conf in Dir, else "".
+// ./alice.conf (or, from before the rename, ./blitterbox.conf or
+// ./goamiga.conf), else
+// alice.conf in Dir, else "".
 func Find(named string) string {
 	if named != "" {
 		return named
 	}
-	candidates := []string{"blitterbox.conf", "goamiga.conf", filepath.Join(Dir(), "blitterbox.conf")}
+	candidates := []string{"alice.conf", "blitterbox.conf", "goamiga.conf", filepath.Join(Dir(), "alice.conf")}
 	for _, c := range candidates {
 		if _, err := os.Stat(c); err == nil {
 			return c

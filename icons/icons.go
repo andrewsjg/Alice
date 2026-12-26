@@ -1,4 +1,4 @@
-// Package icons holds BlitterBox's icons: iPadOS/ for the iPad app (its
+// Package icons holds Alice's icons: iPadOS/ for the iPad app (its
 // asset catalog has a copy), macOS/ for the Mac app (Alice.icns, which
 // scripts/macos-app.sh puts in the bundle), and Masters/ they were made
 // from. For Go, it has the macOS ones, for window and Dock icons.

@@ -19,7 +19,7 @@ func (l *diskList) Set(v string) error {
 
 func TestApplyConfig(t *testing.T) {
 	dir := t.TempDir()
-	conf := filepath.Join(dir, "blitterbox.conf")
+	conf := filepath.Join(dir, "alice.conf")
 	os.WriteFile(conf, []byte(`# my A500
 rom = ROMS/Kick32.rom
 df0 = "disks/a.adf"   # first disk
@@ -67,30 +67,34 @@ func TestApplyConfigErrors(t *testing.T) {
 	}
 }
 
-// goAmiga's folder from before the rename, its settings file and saved
-// configurations, becomes BlitterBox's.
+// The folder from before a rename, its settings file and saved
+// configurations, becomes Alice's.
 func TestMoveOld(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	old := filepath.Join(home, ".config", "goamiga")
-	os.MkdirAll(filepath.Join(old, "configs"), 0o755)
-	os.WriteFile(filepath.Join(old, "goamiga.conf"), []byte("chipram = 1024\n"), 0o644)
-	os.WriteFile(filepath.Join(old, "configs", "A4000.conf"), []byte("cpu = 68040\n"), 0o644)
-	t.Chdir(t.TempDir())
+	for _, name := range []string{"blitterbox", "goamiga"} {
+		t.Run(name, func(t *testing.T) {
+			home := t.TempDir()
+			t.Setenv("HOME", home)
+			old := filepath.Join(home, ".config", name)
+			os.MkdirAll(filepath.Join(old, "configs"), 0o755)
+			os.WriteFile(filepath.Join(old, name+".conf"), []byte("chipram = 1024\n"), 0o644)
+			os.WriteFile(filepath.Join(old, "configs", "A4000.conf"), []byte("cpu = 68040\n"), 0o644)
+			t.Chdir(t.TempDir())
 
-	if got := Find(""); got != filepath.Join(home, ".config", "blitterbox", "blitterbox.conf") {
-		t.Errorf("Find found %q", got)
-	}
-	if _, err := os.Stat(old); err == nil {
-		t.Error("the old folder is still there")
-	}
-	if got := Saved(); len(got) != 1 || got[0] != "A4000" {
-		t.Errorf("saved configurations %v, want [A4000]", got)
-	}
-	// Once moved, a new goamiga folder is left alone.
-	os.MkdirAll(old, 0o755)
-	Dir()
-	if _, err := os.Stat(old); err != nil {
-		t.Error("a later goamiga folder was moved")
+			if got := Find(""); got != filepath.Join(home, ".config", "alice", "alice.conf") {
+				t.Errorf("Find found %q", got)
+			}
+			if _, err := os.Stat(old); err == nil {
+				t.Error("the old folder is still there")
+			}
+			if got := Saved(); len(got) != 1 || got[0] != "A4000" {
+				t.Errorf("saved configurations %v, want [A4000]", got)
+			}
+			// Once moved, a new folder of the old name is left alone.
+			os.MkdirAll(old, 0o755)
+			Dir()
+			if _, err := os.Stat(old); err != nil {
+				t.Error("a later old folder was moved")
+			}
+		})
 	}
 }

@@ -1,8 +1,8 @@
-# BlitterBox architecture
+# Alice architecture
 
-BlitterBox emulates the Amiga 500 to 4000 (OCS, ECS and AGA chipsets; a
+Alice emulates the Amiga 500 to 4000 (OCS, ECS and AGA chipsets; a
 68000, 68020, 68030 or 68040). The CPU is the pure-Go 680x0 core in `m68k/`
-(`github.com/andrewsjg/blitterbox/m68k`), part of this module. It runs in its
+(`github.com/andrewsjg/alice/m68k`), part of this module. It runs in its
 own window on macOS, Linux and Windows, behind a native configuration screen
 on the Mac, and as an iPadOS app.
 
@@ -13,9 +13,9 @@ on the Mac, and as an iPadOS app.
 | `amiga/` | The machine: chipset, CIAs, floppy, expansion boards, input, the host window, save states, and most tests |
 | `m68k/` | The CPU: 68000-68040 instruction set, the 68030 and 68040 MMUs, the 68881/68882 FPU, exceptions, prefetch, cycle timing (`m68k/README.md`); `m68kmem/` memory interfaces; tests include the SingleStepTests 68000 suite (data in `m68k/testdata/680x0`, downloaded, not in git). `sim/`, `srec/`, `dump/`, `m68ktest/` and `cmd/m68k` come from go-m68k, for running assembled test programs |
 | `internal/launch/` | Settings to a running Amiga for every front end: `machine.go` (builds an Amiga from `config.Settings`), `presets.go`, and the launcher API (`api.go`) the native configuration screens use |
-| `internal/config/` | Settings: the `Settings` struct behind the flags, settings files, and saved configurations (`~/.config/blitterbox/configs/`) |
+| `internal/config/` | Settings: the `Settings` struct behind the flags, settings files, and saved configurations (`~/.config/alice/configs/`) |
 | `internal/whdload/`, `internal/lha/` | WHDLoad games: a boot folder and the game unpacked from its LhA archive |
-| `cmd/blitterbox/` | The program: `main.go` (flags), `display.go` (the configuration screen or the running machine), `launcher.go` and `ui.go` (the Ebitengine configuration screen), `launcherapi.go` (`--launcher-api`, for the Mac app) |
+| `cmd/alice/` | The program: `main.go` (flags), `display.go` (the configuration screen or the running machine), `launcher.go` and `ui.go` (the Ebitengine configuration screen), `launcherapi.go` (`--launcher-api`, for the Mac app) |
 | `cmd/amixdisk/` | Builds a hard disk image with Amiga Unix (AMIX 2.1) installed, from the distribution's cpio archive |
 | `macos/` | The Mac app's SwiftUI configuration screen (`scripts/macos-app.sh` builds the app) |
 | `mobile/`, `ios/` | The iPadOS app: `mobile/` is bound into an xcframework by `scripts/ios-framework.sh`; `ios/` is the app, which shares the Mac's configuration screen |
@@ -108,7 +108,7 @@ Chipset DMA (Copper, blitter, bitplanes, sprites, disk) reads and writes
 | `netboard.go`, `bsdsocket*.go` | Network | `--bsdsocket`: Zorro II board whose ROM adds bsdsocket.library; each vector traps to Go, which runs host sockets non-blocking; calls that must wait `Wait()` in 68000 code and are woken by the board's INT2 server |
 | `serial.go`, `serial_host.go` | Serial port | Paula's UART (SERDAT/SERDATR/SERPER, TBE and RBF interrupts, baud-rate timing), CIA-B modem lines; `NetSerial` connects it to a telnet or raw TCP listener (`--serial`) |
 | `keyboard.go`, `mouse.go`, `joystick.go` | Input | Keyboard serial handshake via CIA-A. Mouse counters in JOY0DAT. Port 2 joystick in JOY1DAT. Fire buttons on CIA-A PRA. Second and third buttons on the POTGO pins |
-| `hdfcreate.go` | New hardfiles | A blank disk with an RDB and one FFS partition (`CreateHardfile`), for BlitterBox or a real Amiga |
+| `hdfcreate.go` | New hardfiles | A blank disk with an RDB and one FFS partition (`CreateHardfile`), for Alice or a real Amiga |
 | `scsi.go`, `a2091.go`, `scsitape.go` | SCSI | A SCSI disk's commands (also behind goamiga.device's HD_SCSICMD), the A2091 controller (DMAC and WD33C93), and a read-only tape drive |
 | `a2065.go`, `usernet.go` | Ethernet | The A2065 card (Am7990 LANCE) on a user-mode network, as QEMU's "user" networking |
 | `zorro3.go`, `motherboard.go`, `rtc.go` | A3000/A4000 | Zorro III Autoconfig and RAM, the motherboard resources and 32-bit RAM, the battery-backed clock |
@@ -131,13 +131,13 @@ three kinds:
   `wb_diag_helpers_test.go`, `wb_drag_release_test.go` and
   `wb_open_window_drag_test.go`.
 - **Diagnostic traces** that print large amounts of state rather than
-  assert. They are skipped unless `BLITTERBOX_DIAG=1` is set
+  assert. They are skipped unless `ALICE_DIAG=1` is set
   (`requireDiag`).
 
 ```bash
 go test ./...                                       # everything, ~8 min with the ROMs
 go test -tags noebitengine ./amiga/                 # without the Ebitengine window code
-BLITTERBOX_DIAG=1 go test -run TestHotPCs -v ./amiga/  # a diagnostic trace
+ALICE_DIAG=1 go test -run TestHotPCs -v ./amiga/  # a diagnostic trace
 ```
 
 Tests write screenshots (PNG) to the repository root, `screenshots/` or

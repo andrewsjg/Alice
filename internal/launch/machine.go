@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/andrewsjg/blitterbox/amiga"
-	"github.com/andrewsjg/blitterbox/internal/config"
-	"github.com/andrewsjg/blitterbox/internal/whdload"
+	"github.com/andrewsjg/alice/amiga"
+	"github.com/andrewsjg/alice/internal/config"
+	"github.com/andrewsjg/alice/internal/whdload"
 )
 
 // Machine is an Amiga built from settings, with what it holds open.
@@ -241,15 +241,15 @@ func Build(s *config.Settings, loadState string, logger io.Writer, out io.Writer
 			return fail(fmt.Errorf("folder %v", err))
 		}
 	}
-	// BlitterBox's own files for the Amiga (the AHI driver ...), if asked
+	// Alice's own files for the Amiga (the AHI driver ...), if asked
 	// for, as a read-only volume beside the drives the board carries; it
 	// has no Startup-Sequence, so the floppy still boots. Clipboard
 	// sharing (Kickstart 2.0 or later) needs the board, drives or not.
 	if s.AmigaFiles {
 		if dir, err := writeAmigaFiles(); err == nil {
-			a.AttachDirectory(dir, "BlitterBox", true)
+			a.AttachDirectory(dir, "Alice", true)
 		} else {
-			fmt.Fprintf(out, "BlitterBox volume: %v\n", err)
+			fmt.Fprintf(out, "Alice volume: %v\n", err)
 		}
 	}
 	if a.HostClipboard != nil && romInfo.Version >= 36 {
@@ -394,8 +394,8 @@ func (m *Machine) bootWHDLoad(s *config.Settings, rom amiga.ROMInfo, out io.Writ
 	return nil
 }
 
-// writeAmigaFiles writes BlitterBox's files for the Amiga (amiga.AmigaFiles)
-// into a folder for the BlitterBox volume, and returns it.
+// writeAmigaFiles writes Alice's files for the Amiga (amiga.AmigaFiles)
+// into a folder for the Alice volume, and returns it.
 func writeAmigaFiles() (string, error) {
 	dir := filepath.Join(config.Dir(), "amiga")
 	for name, b := range amiga.AmigaFiles() {

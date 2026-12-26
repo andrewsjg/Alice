@@ -14,10 +14,10 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/ncruces/zenity"
 
-	"github.com/andrewsjg/blitterbox/amiga"
-	"github.com/andrewsjg/blitterbox/internal/config"
-	"github.com/andrewsjg/blitterbox/internal/launch"
-	"github.com/andrewsjg/blitterbox/internal/whdload"
+	"github.com/andrewsjg/alice/amiga"
+	"github.com/andrewsjg/alice/internal/config"
+	"github.com/andrewsjg/alice/internal/launch"
+	"github.com/andrewsjg/alice/internal/whdload"
 )
 
 // The configuration screen: the saved configurations on the left, the

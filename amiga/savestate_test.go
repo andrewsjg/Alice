@@ -247,8 +247,7 @@ func TestSaveStateResumesSound(t *testing.T) {
 	}
 }
 
-// A state saved before the rename to BlitterBox, with goAmiga's magic,
-// still loads.
+// States saved under the emulator's earlier names still load.
 func TestLoadStateOldMagic(t *testing.T) {
 	rom, err := LoadROM("../ROMS/Kick13.rom")
 	if err != nil {
@@ -271,17 +270,20 @@ func TestLoadStateOldMagic(t *testing.T) {
 	if !bytes.HasPrefix(raw, []byte(stateMagic)) {
 		t.Fatal("the state doesn't start with the magic")
 	}
-	var old bytes.Buffer
-	zw := gzip.NewWriter(&old)
-	zw.Write([]byte(oldMagic))
-	zw.Write(raw[len(stateMagic):])
-	zw.Close()
-
 	b, _ := New(rom, nil)
-	if err := b.LoadState(&old); err != nil {
-		t.Fatal(err)
+	for _, magic := range oldMagics {
+		var old bytes.Buffer
+		zw := gzip.NewWriter(&old)
+		zw.Write([]byte(magic))
+		zw.Write(raw[len(stateMagic):])
+		zw.Close()
+
+		b, _ = New(rom, nil)
+		if err := b.LoadState(&old); err != nil {
+			t.Fatalf("%q: %v", magic, err)
+		}
+		compareFingerprints(t, fingerprint(a), fingerprint(b))
 	}
-	compareFingerprints(t, fingerprint(a), fingerprint(b))
 	if err := b.LoadState(bytes.NewReader(nil)); err == nil {
 		t.Error("an empty state loaded")
 	}

@@ -39,7 +39,7 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/andrewsjg/blitterbox/amiga"
+	"github.com/andrewsjg/alice/amiga"
 )
 
 // macClipboard is the Mac's general pasteboard.

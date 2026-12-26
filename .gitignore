@@ -11,6 +11,7 @@ Picasso96/
 .DS_Store
 
 # Build outputs
+/alice
 /blitterbox
 /goamiga
 /boot_diag
@@ -22,6 +23,7 @@ Picasso96/
 /*.ppm
 /amiga/*.png
 __pycache__/
+alice.conf
 blitterbox.conf
 goamiga.conf
 *.hdf

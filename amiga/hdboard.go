@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/andrewsjg/blitterbox/m68k/m68kmem"
+	"github.com/andrewsjg/alice/m68k/m68kmem"
 )
 
 // Hard disk controller: a Zorro II Autoconfig board with an autoboot ROM
@@ -142,7 +142,7 @@ func (a *Amiga) AttachHardfile(path string, readOnly bool) error {
 	}
 	h := a.HardDisk
 	if len(h.Files) >= HardfileLimit {
-		return fmt.Errorf("%s: BlitterBox's hard disk controller takes at most %d hardfiles", filepath.Base(path), HardfileLimit)
+		return fmt.Errorf("%s: Alice's hard disk controller takes at most %d hardfiles", filepath.Base(path), HardfileLimit)
 	}
 	// An unformatted plain hardfile gets the ROM's native filesystem:
 	// FFS from Kickstart 2.0 (V36) on, OFS before.
@@ -274,6 +274,15 @@ func (s *asm68k) str(label, v string) {
 	s.code = append(s.code, 0)
 }
 
+// nameStr is str for text with the emulator's name in it, padded to the
+// room it took as BlitterBox: saved states hold addresses in the boards'
+// ROMs, so what follows must stay where it was.
+func (s *asm68k) nameStr(label, v string) {
+	s.str(label, v)
+	pad := strings.Count(v, "Alice") * (len("BlitterBox") - len("Alice"))
+	s.code = append(s.code, make([]byte, pad)...)
+}
+
 func (s *asm68k) align(n int) {
 	for len(s.code)%n != 0 {
 		s.code = append(s.code, 0)
@@ -378,7 +387,7 @@ func (h *hdBoard) buildROM(base uint32) {
 	s.str("idString", "goamiga.device 1.0 (27.9.2026) hardfile driver\r\n")
 	s.str("dosName", "dos.library")
 	s.str("expName", "expansion.library")
-	s.str("diagName", "BlitterBox hard disk")
+	s.nameStr("diagName", "Alice hard disk")
 	s.align(4)
 	s.label("diagEnd")
 

@@ -6,14 +6,13 @@
 set -e
 cd "$(dirname "$0")/.."
 
-# ebitenmobile names the module after the output file, and the app imports
-# Blitterbox (as its functions are named, after the Go package): so it is
-# built under that name, then moved into place.
+# Built aside, then moved into place: a failed build leaves the old one.
+# (The module the app imports, Alice, is named after the output file.)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-"$(go env GOPATH)/bin/ebitenmobile" bind -target ios -o "$WORK/Blitterbox.xcframework" ./mobile
+"$(go env GOPATH)/bin/ebitenmobile" bind -target ios -o "$WORK/Alice.xcframework" ./mobile
 rm -rf ios/Alice.xcframework
-mv "$WORK/Blitterbox.xcframework" ios/Alice.xcframework
+mv "$WORK/Alice.xcframework" ios/Alice.xcframework
 
 # The Go modules the framework links (and ebitenmobile's own bindings),
 # then Go's: each one's licence, and its NOTICE if it has one.
