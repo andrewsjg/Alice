@@ -34,7 +34,7 @@ struct LauncherView: View {
             #if os(macOS)
             .navigationSplitViewColumnWidth(min: 190, ideal: 220)
             #else
-            .navigationSplitViewColumnWidth(min: 240, ideal: 270)
+            .navigationSplitViewColumnWidth(min: 300, ideal: 320)
             #endif
             .navigationTitle("Configurations")
         } detail: {
@@ -87,19 +87,21 @@ struct LauncherView: View {
                 }
                 .padding()
             }
+            // The logo stands in for the title, which still names the window
+            // (to VoiceOver, and in the Mac's Window menu).
             .navigationTitle(title)
-            #if os(iOS)
-            // The iPad has no app menu for About: it is here.
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Image("Logo")
-                        .resizable()
-                        .scaledToFit()
+                    Logo()
                         .frame(height: 26)
                         .accessibilityLabel(title)
                         .accessibilityAddTraits(.isHeader)
                 }
+            }
+            #if os(iOS)
+            // The iPad has no app menu for About: it is here.
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("About Alice", systemImage: "info.circle") { showAbout = true }
                 }
@@ -346,6 +348,27 @@ struct FooterButton: ButtonStyle {
             .opacity(enabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
             .contentShape(Capsule())
     }
+}
+
+// Logo is the A and its three lights, for a light or dark background: from
+// the iPad app's asset catalog, whose drawings scripts/macos-app.sh puts in
+// the Mac app as they are (compiling a catalog takes the whole of Xcode).
+struct Logo: View {
+    #if os(macOS)
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if let logo = NSImage(named: scheme == .dark ? "logo-dark" : "logo-light") {
+            Image(nsImage: logo).resizable().scaledToFit()
+        } else {
+            Text("Alice").font(.headline) // run outside the app bundle
+        }
+    }
+    #else
+    var body: some View {
+        Image("Logo").resizable().scaledToFit()
+    }
+    #endif
 }
 
 // SettingsForm is a tab's settings, in two halves: one form, or on a Mac

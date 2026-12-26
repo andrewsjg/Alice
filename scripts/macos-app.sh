@@ -29,6 +29,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$WORK/alice" "$APP/Contents/MacOS/alice"
 if [ "$EXE" = AliceLauncher ]; then
 	cp "$WORK/AliceLauncher" "$APP/Contents/MacOS/AliceLauncher"
+	cp ios/Alice/Assets.xcassets/Logo.imageset/logo-*.svg "$APP/Contents/Resources/"
 fi
 cp icons/macOS/Alice.icns "$APP/Contents/Resources/Alice.icns"
 VERSION=$(git describe --tags --always 2>/dev/null || echo dev)

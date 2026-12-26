@@ -14,6 +14,7 @@ struct AliceApp: App {
         }
         .defaultSize(width: 920, height: 700)
         .windowResizability(.contentMinSize)
+        .windowToolbarStyle(.unified(showsTitle: false)) // the logo is there instead
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Configuration", systemImage: "plus") { model.newConfiguration() }
