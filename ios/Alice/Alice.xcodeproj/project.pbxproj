@@ -38,10 +38,10 @@
 		A20000000000000000000015 /* Acknowledgements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Acknowledgements.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A20000000000000000000017 /* Acknowledgements.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Acknowledgements.txt; sourceTree = "<group>"; };
-		C9181F9230E043DD00DB6FAA /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Bridge.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Bridge.swift; sourceTree = "<absolute>"; };
-		C9181F9330E043DD00DB6FAA /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Model.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Model.swift; sourceTree = "<absolute>"; };
-		C9181F9430E043DD00DB6FAA /* Tabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Tabs.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Tabs.swift; sourceTree = "<absolute>"; };
-		C9181F9530E043DD00DB6FAA /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Views.swift; path = /Users/jga/Development/goAmiga/macos/Sources/AliceLauncher/Views.swift; sourceTree = "<absolute>"; };
+		C9181F9230E043DD00DB6FAA /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Bridge.swift; path = ../../macos/Sources/AliceLauncher/Bridge.swift; sourceTree = SOURCE_ROOT; };
+		C9181F9330E043DD00DB6FAA /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Model.swift; path = ../../macos/Sources/AliceLauncher/Model.swift; sourceTree = SOURCE_ROOT; };
+		C9181F9430E043DD00DB6FAA /* Tabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Tabs.swift; path = ../../macos/Sources/AliceLauncher/Tabs.swift; sourceTree = SOURCE_ROOT; };
+		C9181F9530E043DD00DB6FAA /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Views.swift; path = ../../macos/Sources/AliceLauncher/Views.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
