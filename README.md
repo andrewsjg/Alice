@@ -5,7 +5,9 @@ Kickstart and Workbench, games and demos (copy-protected originals
 included), from the A500 to the A1200. It has its own 680x0 CPU core, in
 [`m68k/`](m68k/).
 
-![The configuration screen](docs/images/config-screen.png)
+| Alice's own configuration screen (macOS, Windows, Linux) | The native macOS launcher |
+|:---:|:---:|
+| ![Alice's own configuration screen, in the style of Workbench: saved configurations on the left, the Machine tab's settings on the right](docs/images/config-screen.png) | ![The macOS launcher, with the same configurations in a sidebar and the Machine tab's settings beside it](docs/images/config-screen-macos.png) |
 
 ## What it emulates
 
@@ -116,6 +118,7 @@ It opens the configuration screen:
   - Memory.
   - Floppies (DF0:–DF3:).
   - Hard disks.
+  - WHDLoad: a game to boot straight into.
   - Ports: serial, bsdsocket.library, the keyboard joystick.
   - Display and sound.
 
@@ -128,10 +131,9 @@ bottom of the screen instead.
 Alice opens with the configuration you started last. While the Amiga
 runs, the **Config** button (or Cmd+,) switches it off and returns here.
 
-## The iPad
+## iPad Version
 
-Alice also runs on the iPad (`ios/Alice`), with the same
-emulator and the Mac's SwiftUI configuration screen.
+Alice has an iPad version (`ios/Alice`) that uses the Go based emulator engine.
 
 **Building it.** You need Xcode and ebitenmobile:
 
@@ -170,6 +172,9 @@ handle after a few seconds; tap the handle to bring them back. They hold:
 **A Magic Keyboard** (or any hardware keyboard) types on the Amiga as a
 desktop one does. Its trackpad, or a mouse, is the iPad's pointer until
 you click in the picture; then the Amiga has it, until Esc or F12.
+
+If you'd rather not build it yourself, a pre-built version is available
+on the iOS App Store (TODO: Insert link to App Store Version)
 
 ## Command line
 
