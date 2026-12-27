@@ -97,8 +97,8 @@ func ensureWHDLoad(home string, logf func(string, ...any)) error {
 			return fmt.Errorf("WHDLoad's archive: %w", err)
 		}
 	}
-	kicks := filepath.Join(home, "Kickstarts")
-	if rtbs, _ := filepath.Glob(filepath.Join(kicks, "*.RTB")); len(rtbs) == 0 {
+	if !hasRTBs(home) {
+		kicks := filepath.Join(home, "Kickstarts")
 		tmp, err := getArchive(RTBURL, logf)
 		if err != nil {
 			// Only kickemu slaves need them: carry on without.
@@ -387,6 +387,18 @@ func KickImages(files []string) map[string]string {
 func Installed(home string) bool {
 	_, err := os.Stat(filepath.Join(home, "WHDLoad"))
 	return err == nil || suppliedArchive(WHDLoadURL) != ""
+}
+
+// HaveTables reports whether the kickstart relocation tables, which
+// kickemu slaves need, are in home or will be when a game starts:
+// unpacked from the user's archive or, without Supplied, downloaded.
+func HaveTables(home string) bool {
+	return hasRTBs(home) || Supplied == "" || suppliedArchive(RTBURL) != ""
+}
+
+func hasRTBs(home string) bool {
+	rtbs, _ := filepath.Glob(filepath.Join(home, "Kickstarts", "*.RTB"))
+	return len(rtbs) > 0
 }
 
 // writeBoot writes the boot folder: WHDLoad, the kickstarts and RTBs in

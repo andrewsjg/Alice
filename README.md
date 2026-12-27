@@ -175,8 +175,7 @@ handle after a few seconds; tap the handle to bring them back. They hold:
 desktop one does. Its trackpad, or a mouse, is the iPad's pointer until
 you click in the picture; then the Amiga has it, until Esc or F12.
 
-If you'd rather not build it yourself, a pre-built version is available
-on the iOS App Store (TODO: Insert link to App Store Version)
+An App Store version is planned; until then, build it yourself.
 
 ## Command line
 
@@ -775,6 +774,9 @@ format.
 - [docs/debugging-window-drag-crash.md](docs/debugging-window-drag-crash.md),
   [docs/debugging-prefs-hang.md](docs/debugging-prefs-hang.md): two of
   the bug hunts, written up.
+- [docs/support.md](docs/support.md), [docs/privacy.md](docs/privacy.md):
+  help and the privacy policy for the iPad app; `ios/AppStore` has its App
+  Store listing, and `cmd/demodisk` makes its test disk.
 - `diag/`: `adf.py` lists and extracts files from disk images;
   `disasm68k.py` disassembles ROMs and memory dumps; `hunkload.py` loads
   a hunk executable with its relocations; `s5.py` reads Amiga Unix

@@ -48,6 +48,7 @@ type ROMReport struct {
 type WHDLoadReport struct {
 	Kicks     []string `json:"kicks"` // Kickstart images beside the ROM, by WHDLoad's names
 	Installed bool     `json:"installed"`
+	Tables    bool     `json:"tables"` // the kickstart relocation tables are there, or will be downloaded
 	Home      string   `json:"home"`
 }
 
@@ -200,6 +201,7 @@ func Handle(req Request) (resp Response) {
 		resp.WHDLoad = &WHDLoadReport{
 			Kicks:     slices.Sorted(maps.Keys(whdload.KickImages(whdload.ROMsBeside(s.ROM)))),
 			Installed: whdload.Installed(home),
+			Tables:    whdload.HaveTables(home),
 			Home:      home,
 		}
 		if resp.WHDLoad.Kicks == nil {

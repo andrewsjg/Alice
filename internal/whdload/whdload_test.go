@@ -134,6 +134,9 @@ func TestSuppliedArchives(t *testing.T) {
 	if Installed(home) {
 		t.Error("installed without its archive")
 	}
+	if HaveTables(home) {
+		t.Error("relocation tables without their archive")
+	}
 
 	for from, to := range map[string]string{"WHDLoad_usr.lha": "whdload_usr.LHA", "skick346.lha": "skick346.lha"} {
 		b, err := os.ReadFile("../../WHDLoad/" + from)
@@ -146,6 +149,9 @@ func TestSuppliedArchives(t *testing.T) {
 	}
 	if !Installed(home) {
 		t.Error("the user's archive doesn't count as installed")
+	}
+	if !HaveTables(home) {
+		t.Error("the user's skick346.lha doesn't count as having the tables")
 	}
 	if err := ensureWHDLoad(home, quiet); err != nil {
 		t.Fatal(err)

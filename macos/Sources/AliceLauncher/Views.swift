@@ -566,6 +566,21 @@ struct Note: View {
     }
 }
 
+/// Something missing that only some games need: milder than a Warning.
+struct Caution: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+        }
+        .font(.callout)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 struct Warning: View {
     let text: String
     init(_ text: String) { self.text = text }

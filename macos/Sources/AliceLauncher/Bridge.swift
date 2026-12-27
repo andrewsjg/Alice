@@ -66,6 +66,7 @@ struct ROMDescription: Codable, Equatable {
 struct WHDLoadInfo: Codable, Equatable {
     var kicks: [String] = []
     var installed = false
+    var tables = true // the Kickstart relocation tables
     var home = ""
 }
 

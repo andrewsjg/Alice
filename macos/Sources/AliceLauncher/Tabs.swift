@@ -301,6 +301,24 @@ struct HardDiskTab: View {
 struct WHDLoadTab: View {
     @Environment(LauncherModel.self) private var model
 
+    // Not scenePhase: the iPad app hosts these views from UIKit, where it
+    // doesn't change.
+    #if os(iOS)
+    private let becameActive = UIApplication.didBecomeActiveNotification
+    #else
+    private let becameActive = NSApplication.didBecomeActiveNotification
+    #endif
+
+    /// Where archives are unpacked. The iPad's folder is out of sight, in
+    /// the app's Library, and its path means nothing to anyone.
+    private var gamesPlace: String {
+        #if os(iOS)
+        "Alice's own storage"
+        #else
+        "\(model.whdload.home)/games"
+        #endif
+    }
+
     var body: some View {
         let s = model.settings
         let w = model.whdload
@@ -347,11 +365,17 @@ struct WHDLoadTab: View {
                     Text(w.kicks.isEmpty ? "None beside the ROM: games that emulate one won't start" : w.kicks.joined(separator: ", "))
                         .foregroundStyle(w.kicks.isEmpty ? .secondary : .primary)
                 }
+                if !w.kicks.contains("kick34005.A500") {
+                    Caution("No Kickstart 1.3 image. Many games emulate an A500 and stop with an error about kick34005.a500 without it: put a Kickstart 1.3 A500 ROM (34.5) in the same folder as the ROM on the Machine tab.")
+                }
                 #if os(iOS)
                 if w.installed {
                     LabeledContent("WHDLoad", value: "Ready")
                 } else {
-                    Warning("WHDLoad isn't here yet. Get WHDLoad_usr.lha from whdload.de and, for games that emulate a Kickstart, skick346.lha from aminet.net (util/boot). Put them in On My iPad > Alice in the Files app.")
+                    Warning("WHDLoad isn't here yet. Get WHDLoad_usr.lha from whdload.de and put it in On My iPad > Alice in the Files app.")
+                }
+                if !w.tables {
+                    Caution("No Kickstart relocation tables. Games that emulate a Kickstart stop with an error about an .rtb file without them: get skick346.lha from aminet.net (util/boot) and put it in On My iPad > Alice in the Files app.")
                 }
                 #else
                 LabeledContent("WHDLoad") {
@@ -359,9 +383,12 @@ struct WHDLoadTab: View {
                 }
                 #endif
             } footer: {
-                Note("A WHDLoad game boots straight in, with no Workbench needed: its .lha archive (unpacked once into \(w.home)/games, where its saves and high scores stay), its folder or its .slave. Dropping an .lha on the running Amiga starts it too. F10 quits the game. Most games want fast RAM and many AGA: the A1200 + fast preset suits them, with a Kickstart 3.x ROM.")
+                Note("A WHDLoad game boots straight in, with no Workbench needed: its .lha archive (unpacked once into \(gamesPlace), where its saves and high scores stay), its folder or its .slave. Dropping an .lha on the running Amiga starts it too. F10 quits the game. Most games want fast RAM and many AGA: the A1200 + fast preset suits them, with a Kickstart 3.x ROM.")
             }
         }
+        // Files may have been added in Files or the Finder meanwhile.
+        .onAppear { model.refreshROM() }
+        .onReceive(NotificationCenter.default.publisher(for: becameActive)) { _ in model.refreshROM() }
     }
 }
 
