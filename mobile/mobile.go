@@ -21,6 +21,7 @@ import (
 	"github.com/andrewsjg/alice/amiga"
 	"github.com/andrewsjg/alice/internal/config"
 	"github.com/andrewsjg/alice/internal/launch"
+	"github.com/andrewsjg/alice/internal/whdload"
 )
 
 // Host is the app, for what the machine asks of it. Its methods are
@@ -70,6 +71,7 @@ func SetDocuments(dir string) error {
 	own := filepath.Join(support, "Alice")
 	config.MoveOld(own, filepath.Join(support, "BlitterBox"), filepath.Join(support, "goAmiga"))
 	config.SetDir(own)
+	whdload.Supplied = dir // the user puts WHDLoad there: no downloads
 	return os.Chdir(dir)
 }
 

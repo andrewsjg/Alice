@@ -113,3 +113,47 @@ func TestPrepareArchive(t *testing.T) {
 		t.Error("the second run unpacked the archive again over the game's files")
 	}
 }
+
+// With Supplied set (the iPad), WHDLoad and the RTBs come from the user's
+// archives, and nothing is ever downloaded.
+func TestSuppliedArchives(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("downloaded %s", r.URL.Path)
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	oldW, oldR := WHDLoadURL, RTBURL
+	WHDLoadURL, RTBURL, Supplied = srv.URL+"/WHDLoad_usr.lha", srv.URL+"/skick346.lha", t.TempDir()
+	defer func() { WHDLoadURL, RTBURL, Supplied = oldW, oldR, "" }()
+
+	home := t.TempDir()
+	quiet := func(string, ...any) {}
+	if err := ensureWHDLoad(home, quiet); err == nil || !strings.Contains(err.Error(), "WHDLoad_usr.lha") {
+		t.Errorf("no archives: %v, want an error naming WHDLoad_usr.lha", err)
+	}
+	if Installed(home) {
+		t.Error("installed without its archive")
+	}
+
+	for from, to := range map[string]string{"WHDLoad_usr.lha": "whdload_usr.LHA", "skick346.lha": "skick346.lha"} {
+		b, err := os.ReadFile("../../WHDLoad/" + from)
+		if err != nil {
+			t.Skip(err)
+		}
+		if err := os.WriteFile(filepath.Join(Supplied, to), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !Installed(home) {
+		t.Error("the user's archive doesn't count as installed")
+	}
+	if err := ensureWHDLoad(home, quiet); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(home, "WHDLoad")); err != nil {
+		t.Error("WHDLoad wasn't unpacked")
+	}
+	if rtbs, _ := filepath.Glob(filepath.Join(home, "Kickstarts", "*.RTB")); len(rtbs) == 0 {
+		t.Error("no RTBs were unpacked")
+	}
+}

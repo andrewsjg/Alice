@@ -19,6 +19,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -32,6 +33,11 @@ var (
 	WHDLoadURL = "https://whdload.de/whdload/WHDLoad_usr.lha"
 	RTBURL     = "http://aminet.net/util/boot/skick346.lha"
 )
+
+// Supplied, if set, is the folder where the user puts those two archives:
+// nothing is downloaded. The iPad app sets it, as an App Store app may not
+// fetch software to run by itself.
+var Supplied string
 
 // Game is a prepared game.
 type Game struct {
@@ -75,12 +81,15 @@ func Prepare(home, path string, roms []string, logf func(string, ...any)) (*Game
 	return g, nil
 }
 
-// ensureWHDLoad downloads WHDLoad and the RTBs if they aren't there.
+// ensureWHDLoad gets WHDLoad and the RTBs if they aren't there: from the
+// user's archives (Supplied), or by downloading them.
 func ensureWHDLoad(home string, logf func(string, ...any)) error {
 	if _, err := os.Stat(filepath.Join(home, "WHDLoad")); err != nil {
-		logf("Downloading WHDLoad from %s", WHDLoadURL)
-		tmp, err := fetchAndUnpack(WHDLoadURL)
+		tmp, err := getArchive(WHDLoadURL, logf)
 		if err != nil {
+			if Supplied != "" {
+				return err
+			}
 			return fmt.Errorf("getting WHDLoad: %w (put the WHDLoad command in %s)", err, home)
 		}
 		defer os.RemoveAll(tmp)
@@ -90,11 +99,10 @@ func ensureWHDLoad(home string, logf func(string, ...any)) error {
 	}
 	kicks := filepath.Join(home, "Kickstarts")
 	if rtbs, _ := filepath.Glob(filepath.Join(kicks, "*.RTB")); len(rtbs) == 0 {
-		logf("Downloading the kickstart relocation tables from %s", RTBURL)
-		tmp, err := fetchAndUnpack(RTBURL)
+		tmp, err := getArchive(RTBURL, logf)
 		if err != nil {
 			// Only kickemu slaves need them: carry on without.
-			logf("Couldn't get them (%v): games that emulate Kickstart won't start", err)
+			logf("No kickstart relocation tables (%v): games that emulate Kickstart won't start", err)
 			return nil
 		}
 		defer os.RemoveAll(tmp)
@@ -105,6 +113,36 @@ func ensureWHDLoad(home string, logf func(string, ...any)) error {
 		}
 	}
 	return nil
+}
+
+// getArchive unpacks the LhA archive at url into a temporary folder: the
+// user's copy of it if they supply them, else a download.
+func getArchive(url string, logf func(string, ...any)) (string, error) {
+	if Supplied == "" {
+		logf("Downloading %s", url)
+		return fetchAndUnpack(url)
+	}
+	if f := suppliedArchive(url); f != "" {
+		logf("Unpacking %s", f)
+		return unpack(f)
+	}
+	return "", fmt.Errorf("%s isn't in Alice's folder in the Files app: get it from %s and put it there",
+		path.Base(url), strings.SplitN(url, "/", 4)[2])
+}
+
+// suppliedArchive is the user's copy of the archive at url, whatever the
+// case of its name, or "".
+func suppliedArchive(url string) string {
+	if Supplied == "" {
+		return ""
+	}
+	files, _ := os.ReadDir(Supplied)
+	for _, f := range files {
+		if strings.EqualFold(f.Name(), path.Base(url)) {
+			return filepath.Join(Supplied, f.Name())
+		}
+	}
+	return ""
 }
 
 // fetchAndUnpack downloads an LhA archive and unpacks it into a temporary
@@ -129,11 +167,16 @@ func fetchAndUnpack(url string) (string, error) {
 		return "", err
 	}
 	f.Close()
+	return unpack(f.Name())
+}
+
+// unpack unpacks an LhA archive into a temporary folder.
+func unpack(archive string) (string, error) {
 	dir, err := os.MkdirTemp("", "alice-whdload")
 	if err != nil {
 		return "", err
 	}
-	if err := lha.ExtractAll(f.Name(), dir); err != nil {
+	if err := lha.ExtractAll(archive, dir); err != nil {
 		os.RemoveAll(dir)
 		return "", err
 	}
@@ -343,7 +386,7 @@ func KickImages(files []string) map[string]string {
 // Installed reports whether WHDLoad is in home (else Prepare downloads it).
 func Installed(home string) bool {
 	_, err := os.Stat(filepath.Join(home, "WHDLoad"))
-	return err == nil
+	return err == nil || suppliedArchive(WHDLoadURL) != ""
 }
 
 // writeBoot writes the boot folder: WHDLoad, the kickstarts and RTBs in

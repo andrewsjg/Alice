@@ -347,9 +347,17 @@ struct WHDLoadTab: View {
                     Text(w.kicks.isEmpty ? "None beside the ROM: games that emulate one won't start" : w.kicks.joined(separator: ", "))
                         .foregroundStyle(w.kicks.isEmpty ? .secondary : .primary)
                 }
+                #if os(iOS)
+                if w.installed {
+                    LabeledContent("WHDLoad", value: "Ready")
+                } else {
+                    Warning("WHDLoad isn't here yet. Get WHDLoad_usr.lha from whdload.de and, for games that emulate a Kickstart, skick346.lha from aminet.net (util/boot). Put them in On My iPad > Alice in the Files app.")
+                }
+                #else
                 LabeledContent("WHDLoad") {
                     Text(w.installed ? "In \(w.home)" : "Downloaded from whdload.de the first time a game starts")
                 }
+                #endif
             } footer: {
                 Note("A WHDLoad game boots straight in, with no Workbench needed: its .lha archive (unpacked once into \(w.home)/games, where its saves and high scores stay), its folder or its .slave. Dropping an .lha on the running Amiga starts it too. F10 quits the game. Most games want fast RAM and many AGA: the A1200 + fast preset suits them, with a Kickstart 3.x ROM.")
             }

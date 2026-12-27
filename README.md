@@ -475,7 +475,9 @@ alice --rom ROMS/kick31a1200.rom --cpu 68020 --chipset aga --fastram 8192 \
   the installed folder. Pre-installed WHDLoad packs work as they are.
 - **WHDLoad** itself is downloaded from whdload.de the first time, along
   with the Kickstart relocation tables (Aminet `util/boot/skick346.lha`).
-  Both go in `~/.config/alice/whdload`.
+  Both go in `~/.config/alice/whdload`. The iPad app downloads nothing:
+  put `WHDLoad_usr.lha` and `skick346.lha` in its Documents folder
+  yourself (in the Files app, *On My iPad > Alice*).
 - **Kickstart:** WHDLoad needs Kickstart 2.0 or later. Games that emulate
   a Kickstart ("kickemu" slaves) also need that Kickstart's image. Alice
   finds images in the ROM's folder by their checksums, for example a 1.3
