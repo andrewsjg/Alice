@@ -68,16 +68,16 @@ func drawPicture() *image.Paletted {
 	}
 	img := image.NewPaletted(image.Rect(0, 0, width, height), pal)
 
-	drawLogo(img, 14, 12)
-	text(img, 146, 26, textColour, "ALICE TEST DISK")
-	text(img, 146, 44, dimColour, "Mouse: draw in the box")
-	text(img, 146, 57, dimColour, "Right button: wipe it")
-	text(img, 146, 70, dimColour, "Joystick: move the star")
+	drawLogo(img, 14, 6)
+	text(img, 146, 20, textColour, "ALICE TEST DISK")
+	text(img, 146, 38, dimColour, "Mouse: draw in the box")
+	text(img, 146, 51, dimColour, "Right button: wipe it")
+	text(img, 146, 64, dimColour, "Joystick: move the star")
 
 	fill(img, image.Rect(canvasX0-2, canvasY0-2, canvasX1+2, canvasY1+2), dimColour)
 	fill(img, image.Rect(canvasX0, canvasY0, canvasX1, canvasY1), canvasColour)
 	// The middle is left clear: the iPad's handle for its controls is there.
-	text(img, 14, 243, dimColour, "Fire: draw too")
+	text(img, 14, 243, dimColour, "Fire: dress & draw")
 	text(img, 194, 243, dimColour, "Keys: play notes")
 	return img
 }

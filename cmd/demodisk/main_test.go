@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/png"
 	"os"
@@ -48,7 +49,10 @@ func TestDiskBoots(t *testing.T) {
 			}
 		}
 	}
-	screen := func() string { return string(a.Video.Pixels) }
+	// Alice walks above the canvas's frame, and the rest is still.
+	frameTop := a.Video.Width * 4 * (a.Video.Height * (canvasY0 - 2) / height)
+	screen := func() string { return string(a.Video.Pixels[frameTop:]) }
+	above := func() string { return string(a.Video.Pixels[:frameTop]) }
 	shot := func(name string) {
 		dir := os.Getenv("DEMODISK_SHOTS")
 		if dir == "" {
@@ -102,6 +106,39 @@ func TestDiskBoots(t *testing.T) {
 	frames(3)
 	if screen() != before {
 		t.Error("the right button left something of the drawing")
+	}
+
+	// The joystick moves the star; Fire draws, and changes Alice's dress.
+	a.Joystick.Left = true
+	frames(20)
+	a.Joystick.Left = false
+	frames(3)
+	if screen() == before {
+		t.Error("the joystick didn't move the star")
+	}
+	for i, d := range [][2]int{aliceDresses[1], aliceDresses[2], aliceDresses[0]} {
+		a.Joystick.Fire = true
+		frames(5)
+		a.Joystick.Fire = false
+		frames(3)
+		shot("dress" + string(rune('1'+i)))
+		for n, want := range d {
+			if got := int(a.Custom.ReadReg16(0x1B6 + 2*n)); got != want {
+				t.Errorf("press %d: her dress is $%03X, want $%03X", i+1, got, want)
+			}
+		}
+	}
+
+	// She walks there and back, never still for long.
+	for i := range 120 {
+		was := above()
+		frames(12)
+		if above() == was {
+			t.Fatalf("Alice stopped after %d frames", i*12)
+		}
+		if i < 12 || i%10 == 0 {
+			shot(fmt.Sprintf("walk%03d", i))
+		}
 	}
 
 	a.Keyboard.EnqueueKey(0x20, true) // A

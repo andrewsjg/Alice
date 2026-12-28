@@ -1,7 +1,7 @@
 package main
 
 // The program on the disk. It takes the machine over: a Copper list, four
-// bitplanes, two sprites, one of Paula's channels, and the mouse, joystick
+// bitplanes, six sprites, one of Paula's channels, and the mouse, joystick
 // and keyboard read from the hardware. A5 is the custom chips throughout.
 
 const (
@@ -10,7 +10,7 @@ const (
 	planes        = 4 // the last is the ink, drawn on the running Amiga
 
 	// The canvas, where ink goes: the pixels inside its frame.
-	canvasX0, canvasY0, canvasX1, canvasY1 = 12, 88, 308, 224
+	canvasX0, canvasY0, canvasX1, canvasY1 = 12, 120, 308, 224
 
 	firstLine = 0x2C // the raster line of the picture's top
 )
@@ -69,7 +69,7 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.w(0x5089) // addq.l #8,a1
 	a.ref("setplane", 0x51CA)
 	a.ref("copsprites", 0x43FA)
-	for _, s := range []string{"pointer", "nosprite", "star", "nosprite", "nosprite", "nosprite", "nosprite", "nosprite"} {
+	for _, s := range []string{"pointer", "nosprite", "nosprite", "nosprite", "nosprite", "nosprite", "star", "nosprite"} {
 		a.ref(s, 0x41FA)
 		a.w(0x2008, 0x3340, 6, 0x4840, 0x3340, 2, 0x5089)
 	}
@@ -90,6 +90,7 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.ref("frame", 0x6700)
 	a.w(0x3B7C, 0x0020, 0x09C)
 	a.ref("sound", 0x6100)
+	a.ref("walk", 0x6100)
 	a.ref("keys", 0x6100)
 	a.ref("mouse", 0x6100)
 	a.ref("joystick", 0x6100)
@@ -165,7 +166,53 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.label("nowipe")
 	a.w(0x4E75)
 
-	// The joystick in port 2 moves the star; its button draws and plays.
+	// Alice walks to and fro along the canvas's frame, a pixel every other
+	// frame. Her stride goes with her place, so her feet don't slide.
+	a.label("walk")
+	a.w(0x466B, vTick) // not.w vTick(a3)
+	a.ref("walked", 0x6600)
+	a.w(0x382B, vTurn) // move.w vTurn(a3),d4
+	a.ref("onward", 0x6700)
+	a.w(0x5344, 0x3744, vTurn) // turning: subq.w #1,d4; move.w d4,vTurn(a3)
+	a.ref("turns", 0x43FA)
+	a.w(0x4A6B, vStep, 0x6B04, 0x0644, turnTime) // tst.w vStep(a3); bmi.s; addi.w #turnTime,d4
+	a.ref("pose", 0x6000)
+	a.label("onward")
+	a.w(0x302B, vAlice, 0xD06B, vStep, 0x3740, vAlice) // add vStep to vAlice, in d0
+	a.w(0x0C40, aliceX0)
+	a.ref("turn", 0x6700)
+	a.w(0x0C40, aliceX1)
+	a.ref("stride", 0x6600)
+	a.label("turn")
+	a.w(0x446B, vStep)           // neg.w vStep(a3)
+	a.w(0x377C, turnTime, vTurn) // move.w #turnTime,vTurn(a3)
+	a.w(0x4E75)
+	a.label("stride")
+	a.ref("strides", 0x43FA)
+	a.w(0x3800, 0xE44C, 0x0244, 3)                // d4 = d0/4 & 3
+	a.w(0x4A6B, vStep, 0x6B02, 0x5844)            // tst.w vStep(a3); bmi.s; addq.w #4,d4
+	a.label("pose")                               // the d4th of a1's
+	a.w(0xD844)                                   // add.w d4,d4
+	a.w(0x3831, 0x4000)                           // move.w (a1,d4.w),d4
+	a.ref("alice", 0x41FA)                        //
+	a.w(0xD0C4)                                   // adda.w d4,a0: this stride's sprites
+	a.ref("copalice", 0x43FA)                     //
+	a.w(0x323C, firstLine+canvasY0-2-aliceHeight) // move.w #top,d1
+	a.w(0x343C, firstLine+canvasY0-2)             // move.w #bottom,d2
+	for i := range 4 {
+		a.w(0x2008, 0x3340, 6, 0x4840, 0x3340, 2, 0x5089) // into the Copper list
+		a.w(0x302B, vAlice, 0x0640, 128-16+i/2*16)
+		a.ref("control", 0x6100)
+		if i%2 == 1 {
+			a.w(0x0028, 0x80, 3) // ori.b #$80,3(a0): attached
+		}
+		a.w(0x41E8, aliceBytes) // lea aliceBytes(a0),a0
+	}
+	a.label("walked")
+	a.w(0x4E75)
+
+	// The joystick in port 2 moves the star; its button draws and
+	// plays, and at each press changes Alice's dress.
 	a.label("joystick")
 	a.w(0x302D, 0x00C)          // move.w JOY1DAT(a5),d0
 	a.w(0x3200, 0xE249, 0xB141) // move.w d0,d1; lsr.w #1,d1; eor.w d0,d1
@@ -185,11 +232,23 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.ref("place", 0x6100)
 	a.w(0x0839, 7, 0x00BF, 0xE001) // btst #7,CIAAPRA
 	a.ref("nofire", 0x6600)
+	a.w(0x4A6B, vFire) // tst.w vFire(a3)
+	a.ref("held", 0x6600)
+	a.w(0x377C, 1, vFire)                            // move.w #1,vFire(a3)
+	a.w(0x302B, vDress, 0x5840)                      // move.w vDress(a3),d0; addq.w #4,d0
+	a.w(0x0C40, 4*len(aliceDresses), 0x6D02, 0x7000) // cmpi; blt.s; moveq #0,d0
+	a.w(0x3740, vDress)                              // move.w d0,vDress(a3)
+	a.ref("dresses", 0x41FA)                         //
+	a.w(0xD0C0)                                      // adda.w d0,a0
+	a.ref("copdress", 0x43FA)                        //
+	a.w(0x3358, 2, 0x3350, 6)                        // move.w (a0)+,2(a1); (a0),6(a1)
+	a.label("held")
 	a.w(0x302A, 0) // the note goes with the star's place
 	a.w(0xEA48)    // lsr.w #5,d0
 	a.ref("note", 0x6100)
-	a.ref("draw", 0x6100)
+	a.ref("draw", 0x6000)
 	a.label("nofire")
+	a.w(0x426B, vFire) // clr.w vFire(a3)
 	a.w(0x4E75)
 
 	// move adds D2, D3 to the X, Y at A2, on the screen, keeping where it
@@ -208,8 +267,12 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.w(0x3012, 0x0640, 128-8) // X
 	a.w(0x322A, 2, 0x0641, firstLine-8)
 	a.w(0x3401, 0x0642, 16) // d2 = the line after it
-	a.w(0x7600)             // moveq #0,d3: SPRxCTL's low byte
-	a.w(0xE248, 0xD743)     // lsr.w #1,d0; addx.w d3,d3: X's bit 0
+
+	// control sets the sprite at A0 to start at D0, D1 and end before the
+	// line D2.
+	a.label("control")
+	a.w(0x7600)         // moveq #0,d3: SPRxCTL's low byte
+	a.w(0xE248, 0xD743) // lsr.w #1,d0; addx.w d3,d3: X's bit 0
 	a.w(0x0801, 8, 0x6704, 0x08C3, 2)
 	a.w(0x0802, 8, 0x6704, 0x08C3, 1)
 	a.w(0x1081)    // move.b d1,(a0): the first line
@@ -265,10 +328,26 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.w(0x4E75)
 
 	a.label("vars")
-	a.w(0, 0)               // vMouse, vVolume
-	a.w(160, 150, 160, 150) // vPointer
-	a.w(240, 150, 240, 150) // vStar
-	a.label("notes")        // two octaves and more of a pentatonic scale
+	a.w(0, 0)                // vMouse, vVolume
+	a.w(160, 172, 160, 172)  // vPointer
+	a.w(240, 172, 240, 172)  // vStar
+	a.w(0, 0)                // vFire, vDress
+	a.w(aliceX1-1, -1, 0, 0) // vAlice, vStep, vTick, vTurn
+	a.label("strides")       // walking left, then right
+	for _, n := range []int{0, 1, 2, 3, walkRight, walkRight + 3, walkRight + 2, walkRight + 1} {
+		a.w(n * 4 * aliceBytes)
+	}
+	a.label("turns") // to the left, then the right, each last pose first
+	for _, n := range []int{turnLeft, turnFront, turnRight, turnRight, turnFront, turnLeft} {
+		for range turnTicks {
+			a.w(n * 4 * aliceBytes)
+		}
+	}
+	a.label("dresses")
+	for _, d := range aliceDresses {
+		a.w(d[0], d[1])
+	}
+	a.label("notes") // two octaves and more of a pentatonic scale
 	for _, hz := range []float64{220, 246.9, 277.2, 329.6, 370, 440, 493.9, 554.4, 659.3, 740, 880, 659.3, 554.4, 493.9, 440, 329.6} {
 		a.w(int(3546895 / (32 * hz)))
 	}
@@ -295,6 +374,10 @@ func mainCode(pic []byte) ([]byte, error) {
 		"...##ooooo##....", "...##ooooo##....", "...#ooo#ooo#....", "..##oo###oo##...",
 		"..##o##.##o##...", ".####.....####..", ".##.........##..", "................",
 	})
+	a.label("alice")
+	for _, f := range aliceFrames() {
+		aliceSprites(a, f)
+	}
 	a.label("nosprite")
 	a.w(0, 0)
 
@@ -305,14 +388,21 @@ func mainCode(pic []byte) ([]byte, error) {
 	for i, c := range palette {
 		a.w(0x180+2*i, rgb4(c))
 	}
-	a.w(0x1A2, 0xFFF, 0x1A4, 0xF43, 0x1A6, 0xFFF) // the pointer
-	a.w(0x1AA, 0xFD2, 0x1AC, 0xFFA, 0x1AE, 0xFFF) // the star
+	for i, c := range alicePalette { // the pointer's and the star's too
+		if c.letter == 'D' {
+			a.label("copdress")
+		}
+		a.w(0x1A2+2*i, c.rgb)
+	}
 	a.label("copplanes")
 	for i := 0; i < planes; i++ {
 		a.w(0x0E0+4*i, 0, 0x0E2+4*i, 0)
 	}
 	a.label("copsprites")
 	for i := 0; i < 8; i++ {
+		if i == 2 {
+			a.label("copalice")
+		}
 		a.w(0x120+4*i, 0, 0x122+4*i, 0)
 	}
 	for y := 0; y < height; y += 4 {
@@ -336,17 +426,24 @@ const (
 	vVolume  = 2
 	vPointer = 4 // X, Y, and where it was
 	vStar    = 12
+	vFire    = 20 // whether the button was down
+	vDress   = 22 // into dresses
+	vAlice   = 24 // her middle's X
+	vStep    = 26 // which way she walks, -1 or 1
+	vTick    = 28 // not 0 every other frame
+	vTurn    = 30 // what is left of her turn
 )
 
+// sprite is a sprite's data: its colours 1, 2 and 3 are #, o and *.
 func sprite(a *asm, rows []string) {
 	a.w(0, 0) // SPRxPOS, SPRxCTL
 	for _, r := range rows {
 		var p, q int
 		for i, c := range r {
-			if c == '#' {
+			if c == '#' || c == '*' {
 				p |= 0x8000 >> i
 			}
-			if c == 'o' {
+			if c == 'o' || c == '*' {
 				q |= 0x8000 >> i
 			}
 		}
