@@ -34,16 +34,16 @@ func (s *autoconfigState) unconfigure() { *s = autoconfigState{} }
 
 func (s *autoconfigState) autoconfig() *autoconfigState { return s }
 
-// zorroBoards lists the boards in chain order.
+// zorroBoards lists the boards in chain order. The Zorro III ones come
+// last: only the A3000 and A4000 Kickstarts look for them, and with any
+// other ROM they would keep the boards after them, the hard disk
+// controller among them, from ever being seen.
 func (a *Amiga) zorroBoards() []zorroBoard {
 	var bs []zorroBoard
-	if a.Z3RAM != nil {
-		bs = append(bs, a.Z3RAM)
-	}
 	if a.FastRAM != nil {
 		bs = append(bs, a.FastRAM)
 	}
-	if a.RTG != nil {
+	if a.RTG != nil && !a.RTG.z3 {
 		bs = append(bs, a.RTG)
 	}
 	if a.HardDisk != nil {
@@ -57,6 +57,12 @@ func (a *Amiga) zorroBoards() []zorroBoard {
 	}
 	if a.Net != nil {
 		bs = append(bs, a.Net)
+	}
+	if a.Z3RAM != nil {
+		bs = append(bs, a.Z3RAM)
+	}
+	if a.RTG != nil && a.RTG.z3 {
+		bs = append(bs, a.RTG)
 	}
 	return bs
 }

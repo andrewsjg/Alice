@@ -4,12 +4,25 @@
 // Mac (Launcher.swift). ROMs, disks and hardfiles live in the app's
 // Documents folder, which the Files app shows as "On My iPad > Alice".
 import Alice
+import AVFAudio
 import GameController
 import SwiftUI
 import UIKit
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {}
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // The Amiga's sound is what the app is for, so it plays in silent
+        // mode too, as a video's does; by default that would mute it.
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback)
+        } catch {
+            print("Alice: sound will follow silent mode: \(error.localizedDescription)")
+        }
+        return true
+    }
+}
 
 // SceneDelegate makes the window: apps built with the iOS 27 SDK must use
 // the scene life cycle (Info.plist's UIApplicationSceneManifest names it).

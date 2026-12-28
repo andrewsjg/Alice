@@ -65,6 +65,12 @@
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<true/>
 	</dict>
+	<!-- An A12 or newer: the A10 and A10X are too slow for an A1200. An
+	     update can relax this, but never tighten it. -->
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>iphone-ipad-minimum-performance-a12</string>
+	</array>
 	<key>UIStatusBarHidden</key>
 	<true/>
 	<key>UISupportedInterfaceOrientations~ipad</key>

@@ -134,6 +134,7 @@ runs, the **Config** button (or Cmd+,) switches it off and returns here.
 ## iPad Version
 
 Alice has an iPad version (`ios/Alice`) that uses the Go based emulator engine.
+It needs iPadOS 17 or later and an A12 chip or newer.
 
 ![The configuration screen on the iPad: saved configurations in the sidebar, the one loaded ticked, and the Machine tab's settings beside them](docs/images/config-screen-ipad.png)
 

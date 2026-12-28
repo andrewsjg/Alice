@@ -23,6 +23,11 @@ disk](Alice-Test-Disk.zip), which needs nothing else:
 
 ## Questions
 
+**Which iPads does it run on?** Those with iPadOS 17 or later and an A12
+chip or newer: iPad (8th generation), iPad mini (5th generation), iPad Air
+(3rd generation), iPad Pro 11-inch, iPad Pro 12.9-inch (3rd generation),
+and anything later.
+
 **Where do my files go?** In the Files app, *On My iPad > Alice*. Files you
 pick from elsewhere with Choose… are copied there.
 

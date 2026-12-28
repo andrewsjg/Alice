@@ -28,7 +28,7 @@ const (
 	launcherH = 560
 )
 
-var launcherTabs = []string{"Machine", "Memory", "Floppies", "Hard disks", "WHDLoad", "Ports", "Display"}
+var launcherTabs = []string{"Machine", "Memory", "Floppies", "Hard disks", "WHDLoad", "Ports", "General"}
 
 type launcher struct {
 	ui *ui
@@ -301,8 +301,8 @@ func (l *launcher) tabs() {
 		l.portsTab(cx, cy)
 	case "WHDLoad":
 		l.whdloadTab(cx, cy)
-	case "Display":
-		l.displayTab(cx, cy)
+	case "General":
+		l.generalTab(cx, cy)
 	}
 }
 
@@ -629,8 +629,7 @@ func (l *launcher) hardDiskTab(x, y int) {
 	y += 34
 	// The explanation, if there's room for it below the drives.
 	lines := u.wrap("Plain hardfiles and RDB images both work here. New hardfile makes a blank disk "+
-		"with one partition: format it from Workbench before use. It suits IDE and SCSI too, and "+
-		"a real Amiga's SCSI controller from a BlueSCSI's SD card. "+
+		"with one partition: format it from Workbench before use. It suits IDE and SCSI too. "+
 		"A folder appears as a volume named after it, and boots if it has S/Startup-Sequence. "+
 		"SCSI disks go on an A2091 for Amiga Unix (the first at ID 6, where it looks for its "+
 		"root); AmigaOS sees them too.", 520)
@@ -771,7 +770,7 @@ func (l *launcher) portsTab(x, y int) {
 	}
 }
 
-func (l *launcher) displayTab(x, y int) {
+func (l *launcher) generalTab(x, y int) {
 	u := l.ui
 	u.label(x-10, y, "Window size")
 	cycleOf(u, x, y, 200, []string{"1×", "2×", "3×", "4×"}, []int{1, 2, 3, 4}, &l.s.Scale)

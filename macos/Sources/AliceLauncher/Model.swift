@@ -41,7 +41,7 @@ final class LauncherModel {
 
     enum Tab: String, CaseIterable, Identifiable {
         case machine = "Machine", memory = "Memory", floppies = "Floppies", hardDisks = "Hard disks"
-        case whdload = "WHDLoad", ports = "Ports", display = "Display"
+        case whdload = "WHDLoad", ports = "Ports", general = "General"
         var id: String { rawValue }
     }
 

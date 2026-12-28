@@ -57,13 +57,15 @@ struct LauncherView: View {
                 .padding([.horizontal, .top])
                 #else
                 // A segmented control rather than the iPad's tab bar, which
-                // hid the last three tabs behind a ›.
-                Picker("Settings", selection: $model.tab) {
-                    ForEach(LauncherModel.Tab.allCases) { t in
-                        Text(t.rawValue).tag(t)
+                // hid the last three tabs behind a ›. In two rows where one
+                // would cut the names short.
+                ViewThatFits(in: .horizontal) {
+                    tabPicker(LauncherModel.Tab.allCases[...])
+                    VStack(spacing: 6) {
+                        tabPicker(LauncherModel.Tab.allCases.prefix(4))
+                        tabPicker(LauncherModel.Tab.allCases.dropFirst(4))
                     }
                 }
-                .pickerStyle(.segmented)
                 .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 8)
                 tabContent(model.tab)
                 #endif
@@ -165,7 +167,7 @@ extension LauncherView {
         case .hardDisks: HardDiskTab()
         case .whdload: WHDLoadTab()
         case .ports: PortsTab()
-        case .display: DisplayTab()
+        case .general: GeneralTab()
         }
     }
 
@@ -221,6 +223,19 @@ extension LauncherView {
             }
         }
     }
+
+    #if os(iOS)
+    // tabPicker chooses among some of the tabs.
+    private func tabPicker(_ tabs: ArraySlice<LauncherModel.Tab>) -> some View {
+        @Bindable var model = model
+        return Picker("Settings", selection: $model.tab) {
+            ForEach(tabs) { t in
+                Text(t.rawValue).tag(t)
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+    #endif
 
     // saveBar is below the list while there is something to save.
     private var saveBar: some View {
@@ -475,12 +490,15 @@ struct FileRow: View {
                         }
                     }
                     #endif
-                Button("Choose…", systemImage: "folder") {
-                    chooseFile(title: title, folder: folder, types: types, start: path) { url in
-                        model.choose(target, url)
+                Group { // the name gives way, not the buttons
+                    Button("Choose…", systemImage: "folder") {
+                        chooseFile(title: title, folder: folder, types: types, start: path) { url in
+                            model.choose(target, url)
+                        }
                     }
+                    Button("Clear", systemImage: "xmark.circle", action: clear).disabled(path.isEmpty)
                 }
-                Button("Clear", systemImage: "xmark.circle", action: clear).disabled(path.isEmpty)
+                .fixedSize()
             }
         }
         .dropDestination(for: URL.self) { urls, _ in

@@ -10,18 +10,16 @@ struct MachineTab: View {
         SettingsForm {
             Section {
                 LabeledContent("Model") {
-                    HStack {
-                        ForEach(model.presets, id: \.self) { p in
-                            // The model the settings are stands out.
-                            if p == model.preset {
-                                Button(p) { model.applyPreset(p) }
-                                    .buttonStyle(.borderedProminent)
-                                    .accessibilityAddTraits(.isSelected)
-                            } else {
-                                Button(p) { model.applyPreset(p) }
-                            }
+                    // In two rows where one is too wide: an iPad mini held
+                    // upright, beside the sidebar.
+                    ViewThatFits(in: .horizontal) {
+                        HStack { models(model.presets[...]) }
+                        VStack(alignment: .leading) {
+                            HStack { models(model.presets.prefix(4)) }
+                            HStack { models(model.presets.dropFirst(4)) }
                         }
                     }
+                    .lineLimit(1)
                 }
                 FileRow(title: "Kickstart ROM", target: "rom", path: model.settings.rom, types: romTypes) {
                     model.settings.rom = ""
@@ -84,6 +82,19 @@ struct MachineTab: View {
                 if model.settings.hasMotherboard && (model.settings.cpu == "68000" || model.settings.cpu == "68020") {
                     Warning("The motherboard needs a 68030 or 68040")
                 }
+            }
+        }
+    }
+
+    private func models(_ names: ArraySlice<String>) -> some View {
+        ForEach(names, id: \.self) { p in
+            // The model the settings are stands out.
+            if p == model.preset {
+                Button(p) { model.applyPreset(p) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityAddTraits(.isSelected)
+            } else {
+                Button(p) { model.applyPreset(p) }
             }
         }
     }
@@ -235,7 +246,6 @@ struct HardDiskTab: View {
 
     var body: some View {
         let s = model.settings
-        let partitions = s.hardfiles.count + s.dirs.count
         SettingsForm {
             Section {
                 FileRow(title: "IDE master", target: "ide0", path: s.ide.first ?? "", types: hdfTypes) {
@@ -269,25 +279,14 @@ struct HardDiskTab: View {
                         }
                     }
                 }
-                HStack {
-                    Button("Add Hardfile…", systemImage: "externaldrive.badge.plus") { add("hdf", folder: false) }
-                        .disabled(s.hardfiles.count >= (model.limits["hardfiles"] ?? 28) || partitions >= 64)
-                    Menu("New Hardfile", systemImage: "externaldrive.badge.plus") {
-                        ForEach(newHardfileSizes, id: \.self) { mb in
-                            Button(sizeName(mb)) {
-                                chooseNewFile(title: "Save the new \(sizeName(mb)) hardfile", name: "Blank \(sizeName(mb)).hdf") { url in
-                                    model.newHardfile(url, mb: mb)
-                                }
-                            }
-                        }
+                ViewThatFits(in: .horizontal) {
+                    HStack { addHardfile; addOthers }
+                    VStack(alignment: .leading) {
+                        HStack { addHardfile }
+                        HStack { addOthers }
                     }
-                    .fixedSize()
-                    .disabled(s.hardfiles.count >= (model.limits["hardfiles"] ?? 28) || partitions >= 64)
-                    Button("Add Folder…", systemImage: "folder.badge.plus") { add("dir", folder: true) }
-                        .disabled(partitions >= 64)
-                    Button("Add SCSI Disk…", systemImage: "opticaldiscdrive") { add("scsi", folder: false) }
-                        .disabled(s.scsi.count >= 7)
                 }
+                .lineLimit(1)
             }
             .dropDestination(for: URL.self) { urls, _ in
                 for url in urls {
@@ -298,9 +297,40 @@ struct HardDiskTab: View {
             }
             Section {
             } footer: {
-                Note("Plain hardfiles and RDB images both work. New Hardfile makes a blank disk with one partition: format it from Workbench (or with Format in a Shell) before use. It suits IDE and SCSI too, and a real Amiga's SCSI controller from a BlueSCSI's SD card. A folder appears as a volume named after it, and boots if it has S/Startup-Sequence. SCSI disks go on an A2091 for Amiga Unix (the first at ID 6, where it looks for its root); AmigaOS sees them too.")
+                Note("Plain hardfiles and RDB images both work. New Hardfile makes a blank disk with one partition: format it from Workbench (or with Format in a Shell) before use. It suits IDE and SCSI too. A folder appears as a volume named after it, and boots if it has S/Startup-Sequence. SCSI disks go on an A2091 for Amiga Unix (the first at ID 6, where it looks for its root); AmigaOS sees them too.")
             }
         }
+    }
+
+    private var partitions: Int { model.settings.hardfiles.count + model.settings.dirs.count }
+
+    private var full: Bool {
+        model.settings.hardfiles.count >= (model.limits["hardfiles"] ?? 28) || partitions >= 64
+    }
+
+    @ViewBuilder
+    private var addHardfile: some View {
+        Button("Add Hardfile…", systemImage: "externaldrive.badge.plus") { add("hdf", folder: false) }
+            .disabled(full)
+        Menu("New Hardfile", systemImage: "externaldrive.badge.plus") {
+            ForEach(newHardfileSizes, id: \.self) { mb in
+                Button(sizeName(mb)) {
+                    chooseNewFile(title: "Save the new \(sizeName(mb)) hardfile", name: "Blank \(sizeName(mb)).hdf") { url in
+                        model.newHardfile(url, mb: mb)
+                    }
+                }
+            }
+        }
+        .fixedSize()
+        .disabled(full)
+    }
+
+    @ViewBuilder
+    private var addOthers: some View {
+        Button("Add Folder…", systemImage: "folder.badge.plus") { add("dir", folder: true) }
+            .disabled(partitions >= 64)
+        Button("Add SCSI Disk…", systemImage: "opticaldiscdrive") { add("scsi", folder: false) }
+            .disabled(model.settings.scsi.count >= 7)
     }
 
     private let newHardfileSizes = [100, 250, 500, 1024, 2048]
@@ -337,29 +367,43 @@ struct WHDLoadTab: View {
         #endif
     }
 
+    private var game: String { model.settings.whdload }
+
+    private var gameName: some View {
+        Text(game.isEmpty ? "None: the machine boots as usual" : displayName(game))
+            .help(game)
+            .foregroundStyle(game.isEmpty ? .secondary : .primary)
+            .lineLimit(1).truncationMode(.middle)
+            .frame(idealWidth: 160, maxWidth: .infinity, alignment: .leading) // a long one is cut short
+    }
+
+    @ViewBuilder
+    private var gameButtons: some View {
+        Button("Archive…", systemImage: "archivebox") {
+            chooseFile(title: "Choose a WHDLoad game (.lha or .slave)", folder: false, types: whdloadTypes, start: game) { url in
+                model.choose("whdload", url)
+            }
+        }
+        Button("Folder…", systemImage: "folder") {
+            chooseFile(title: "Choose a WHDLoad game's folder", folder: true, start: game) { url in
+                model.choose("whdloaddir", url)
+            }
+        }
+        Button("Clear", systemImage: "xmark.circle") { model.settings.whdload = "" }.disabled(game.isEmpty)
+    }
+
     var body: some View {
         let s = model.settings
         let w = model.whdload
         SettingsForm {
             Section {
                 LabeledContent("Game") {
-                    HStack {
-                        Text(s.whdload.isEmpty ? "None: the machine boots as usual" : displayName(s.whdload))
-                            .help(s.whdload)
-                            .foregroundStyle(s.whdload.isEmpty ? .secondary : .primary)
-                            .lineLimit(1).truncationMode(.middle)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Button("Archive…", systemImage: "archivebox") {
-                            chooseFile(title: "Choose a WHDLoad game (.lha or .slave)", folder: false, types: whdloadTypes, start: s.whdload) { url in
-                                model.choose("whdload", url)
-                            }
+                    ViewThatFits(in: .horizontal) {
+                        HStack { gameName; gameButtons }
+                        VStack(alignment: .leading) {
+                            gameName
+                            HStack { gameButtons }
                         }
-                        Button("Folder…", systemImage: "folder") {
-                            chooseFile(title: "Choose a WHDLoad game's folder", folder: true, start: s.whdload) { url in
-                                model.choose("whdloaddir", url)
-                            }
-                        }
-                        Button("Clear", systemImage: "xmark.circle") { model.settings.whdload = "" }.disabled(s.whdload.isEmpty)
                     }
                 }
                 .dropDestination(for: URL.self) { urls, _ in
@@ -498,7 +542,7 @@ struct PortsTab: View {
     }
 }
 
-struct DisplayTab: View {
+struct GeneralTab: View {
     @Environment(LauncherModel.self) private var model
 
     var body: some View {
