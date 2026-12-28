@@ -1,0 +1,149 @@
+package main
+
+import (
+	"image"
+	"image/color"
+
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/basicfont"
+	"golang.org/x/image/math/fixed"
+)
+
+// The picture's colours. The Copper changes the sky's and the ink's down
+// the screen.
+const (
+	skyColour = iota
+	textColour
+	dimColour
+	redColour
+	yellowColour
+	greenColour
+	canvasColour
+	inkColour = 8 + canvasColour // the ink plane over the canvas
+)
+
+var palette = [16][3]float64{
+	textColour:   {1, 1, 0.93},
+	dimColour:    {0.6, 0.67, 0.8},
+	redColour:    {1, 0.27, 0.2},
+	yellowColour: {1, 0.8, 0.13},
+	greenColour:  {0.27, 0.87, 0.27},
+	canvasColour: {0, 0, 0.07},
+}
+
+func rgb4(c [3]float64) int {
+	v := 0
+	for _, x := range c {
+		v = v<<4 | int(max(0, min(1, x))*15+0.5)
+	}
+	return v
+}
+
+// sky is the background's colour at line y: night blue, lighter below.
+func sky(y int) [3]float64 {
+	t := float64(y) / height
+	return [3]float64{0.05 + 0.3*t, 0.05 + 0.12*t, 0.25 + 0.3*t}
+}
+
+// rainbow is the ink's colour at line y.
+func rainbow(y int) [3]float64 {
+	h := 6 * float64(y-canvasY0) / (canvasY1 - canvasY0)
+	ch := func(at float64) float64 {
+		d := h - at
+		for d > 3 {
+			d -= 6
+		}
+		for d < -3 {
+			d += 6
+		}
+		return 0.2 + max(0, min(1, 2-max(d, -d)))
+	}
+	return [3]float64{ch(0), ch(2), ch(4)}
+}
+
+func drawPicture() *image.Paletted {
+	pal := make(color.Palette, 16)
+	for i := range pal {
+		pal[i] = color.Gray{Y: uint8(i)} // the index is what counts
+	}
+	img := image.NewPaletted(image.Rect(0, 0, width, height), pal)
+
+	drawLogo(img, 14, 12)
+	text(img, 146, 26, textColour, "ALICE TEST DISK")
+	text(img, 146, 44, dimColour, "Mouse: draw in the box")
+	text(img, 146, 57, dimColour, "Right button: wipe it")
+	text(img, 146, 70, dimColour, "Joystick: move the star")
+
+	fill(img, image.Rect(canvasX0-2, canvasY0-2, canvasX1+2, canvasY1+2), dimColour)
+	fill(img, image.Rect(canvasX0, canvasY0, canvasX1, canvasY1), canvasColour)
+	// The middle is left clear: the iPad's handle for its controls is there.
+	text(img, 14, 243, dimColour, "Fire: draw too")
+	text(img, 194, 243, dimColour, "Keys: play notes")
+	return img
+}
+
+func fill(img *image.Paletted, r image.Rectangle, c uint8) {
+	for y := r.Min.Y; y < r.Max.Y; y++ {
+		for x := r.Min.X; x < r.Max.X; x++ {
+			img.SetColorIndex(x, y, c)
+		}
+	}
+}
+
+func text(img *image.Paletted, x, y int, c uint8, s string) {
+	d := font.Drawer{Dst: img, Src: image.NewUniform(color.Gray{Y: c}), Face: basicfont.Face7x13, Dot: fixed.P(x, y)}
+	d.DrawString(s)
+}
+
+// drawLogo draws Alice's A and its three lights, 110 by 58 pixels, from
+// the shapes of the app's logo (ios/Alice/Assets.xcassets/Logo.imageset).
+func drawLogo(img *image.Paletted, x0, y0 int) {
+	const scale = 904.0 / 110
+	for y := 0; y < 58; y++ {
+		for x := 0; x < 110; x++ {
+			px, py := 60+(float64(x)+0.5)*scale, 266+(float64(y)+0.5)*scale
+			if inside(logoA, px, py) {
+				img.SetColorIndex(x0+x, y0+y, textColour)
+			}
+			for i, c := range []uint8{redColour, yellowColour, greenColour} {
+				top := 292 + 163*float64(i)
+				if px >= 582 && px < 958 && py >= top && py < top+114 {
+					img.SetColorIndex(x0+x, y0+y, c)
+				}
+				if px >= 604 && px < 936 && py >= top+22 && py < top+42 {
+					img.SetColorIndex(x0+x, y0+y, textColour)
+				}
+			}
+		}
+	}
+}
+
+// inside says if the point is in the polygons, by the even-odd rule.
+func inside(polys [][][2]float64, x, y float64) bool {
+	in := false
+	for _, p := range polys {
+		for i := range p {
+			a, b := p[i], p[(i+1)%len(p)]
+			if (a[1] > y) != (b[1] > y) && x < a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]) {
+				in = !in
+			}
+		}
+	}
+	return in
+}
+
+// planar is the picture as bitplanes, the ink's empty.
+func planar(img *image.Paletted) []byte {
+	out := make([]byte, planes*planeBytes)
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			c := img.ColorIndexAt(x, y)
+			for p := 0; p < planes; p++ {
+				if c>>p&1 != 0 {
+					out[p*planeBytes+y*width/8+x/8] |= 0x80 >> (x % 8)
+				}
+			}
+		}
+	}
+	return out
+}

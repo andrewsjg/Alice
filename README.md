@@ -135,7 +135,7 @@ runs, the **Config** button (or Cmd+,) switches it off and returns here.
 
 Alice has an iPad version (`ios/Alice`) that uses the Go based emulator engine.
 
-![The configuration screen on the iPad: saved configurations in the sidebar, each with a start button, and the Machine tab's settings beside them](docs/images/config-screen-ipad.png)
+![The configuration screen on the iPad: saved configurations in the sidebar, the one loaded ticked, and the Machine tab's settings beside them](docs/images/config-screen-ipad.png)
 
 **Building it.** You need Xcode and ebitenmobile:
 

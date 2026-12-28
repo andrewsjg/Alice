@@ -10,6 +10,11 @@ struct LauncherView: View {
     @Environment(LauncherModel.self) private var model
     @State private var confirmDelete = false
     @State private var deleting: String? // the configuration confirmDelete asks about
+    @State private var newName = "" // typed in the Save As alert
+    @State private var confirmReplace = false
+    #if os(macOS)
+    @FocusState private var listFocused: Bool
+    #endif
     #if os(iOS)
     @State private var showAbout = false
     #endif
@@ -19,18 +24,22 @@ struct LauncherView: View {
     var body: some View {
         @Bindable var model = model
         NavigationSplitView {
-            // The footer is below the list rather than inset into it,
-            // where the list's styling took the buttons' bezels.
-            VStack(spacing: 0) {
-                configurations
-                    .overlay {
-                        if model.saved.isEmpty {
-                            ContentUnavailableView("No Configurations", systemImage: "tray",
-                                                   description: Text("Set up a machine, name it below and Save it."))
-                        }
+            configurations
+                .overlay {
+                    if model.saved.isEmpty {
+                        ContentUnavailableView("No Configurations", systemImage: "tray",
+                                               description: Text("Set up a machine, then save it."))
                     }
-                configurationFooter
-            }
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if model.unsaved { saveBar }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("New Configuration", systemImage: "plus") { model.newConfiguration() }
+                            .help("New configuration")
+                    }
+                }
             #if os(macOS)
             .navigationSplitViewColumnWidth(min: 190, ideal: 220)
             #else
@@ -112,10 +121,36 @@ struct LauncherView: View {
         #if os(macOS)
         .task { await saveTabShots(model) }
         #endif
-        .confirmationDialog("Delete the configuration \(deleting ?? "")?", isPresented: $confirmDelete) {
-            Button("Delete", systemImage: "trash", role: .destructive) {
+        // Alerts, not confirmationDialogs, which on the iPad show neither
+        // their title nor Cancel.
+        .alert("Delete “\(deleting ?? "")”?", isPresented: $confirmDelete) {
+            Button("Delete", role: .destructive) {
                 if let n = deleting { model.delete(n) }
             }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Save Configuration As", isPresented: $model.naming) {
+            TextField("Name", text: $newName)
+            Button("Save") {
+                // The Mac's and iPad's files are the same whatever the case.
+                let there = model.saved.first { $0.caseInsensitiveCompare(newName) == .orderedSame }
+                newName = there ?? newName
+                if there != nil && there != model.name {
+                    confirmReplace = true
+                } else {
+                    model.save(as: newName)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        .onChange(of: model.naming) { _, asking in
+            if asking { newName = model.name }
+        }
+        .alert("Replace “\(newName)”?", isPresented: $confirmReplace) {
+            Button("Replace", role: .destructive) { model.save(as: newName) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("There is already a configuration with this name. Its settings will be lost.")
         }
     }
 }
@@ -134,139 +169,107 @@ extension LauncherView {
         }
     }
 
-    #if os(macOS)
-    // configurations is the saved configurations: a click loads one, a
-    // double-click starts it.
+    // configurations is the saved configurations: a click or tap loads one
+    // (a double-click on the Mac starts it), and the one loaded has a tick.
     private var configurations: some View {
-        @Bindable var model = model
-        return List(model.saved, id: \.self, selection: $model.selection) { name in
-            ConfigRow(name: name)
+        List {
+            #if os(macOS)
+            Section("Configurations") { rows }
+            #else
+            rows // the navigation title is their heading
+            #endif
         }
-        .contextMenu(forSelectionType: String.self) { names in
-            if let n = names.first {
-                Button("Start", systemImage: "play.fill") {
-                    model.load(n)
-                    model.start()
-                }
-                Button("Delete…", systemImage: "trash", role: .destructive) {
-                    model.selection = n
-                    confirmDeleting(n)
-                }
-            }
-        } primaryAction: { names in
-            if let n = names.first { // double-click: load and start
-                model.load(n)
-                model.start()
-            }
-        }
-        .onChange(of: model.selection) { _, n in
-            if let n { model.load(n) }
-        }
+        #if os(macOS)
+        // Without a List selection, whose highlight would double the tick,
+        // the arrow keys are handled here.
+        .focusable()
+        .focusEffectDisabled()
+        .focused($listFocused)
+        .onMoveCommand(perform: move)
+        #else
+        .listStyle(.plain)
+        #endif
     }
-    #else
-    // configurations is the saved configurations: a tap loads one, to be
-    // started with Start or its ▶. The one loaded is marked with a capsule
-    // (the List's own selection is a squared-off highlight, and comes and
-    // goes).
-    private var configurations: some View {
-        List(model.saved, id: \.self) { name in
-            let loaded = name == model.name
-            HStack(spacing: 4) {
-                Button { model.load(name) } label: {
-                    ConfigRow(name: name)
-                        .padding(.leading, 8) // clear of the capsule's curve
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityAddTraits(loaded ? .isSelected : [])
-                Button {
-                    model.load(name)
-                    model.start()
-                } label: {
-                    Image(systemName: "play.circle.fill")
-                        .font(.title2)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, Color.accentColor)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Start \(name)")
+
+    private var rows: some View {
+        ForEach(model.saved, id: \.self) { name in
+            Button {
+                model.load(name)
+                #if os(macOS)
+                listFocused = true
+                #endif
+            } label: {
+                ConfigRow(name: name)
             }
-            .buttonStyle(.plain) // each its own target
-            .listRowBackground(loaded
-                ? Capsule().fill(Color.accentColor.opacity(0.2)).padding(.horizontal, 10).padding(.vertical, 2)
-                : nil)
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(name == model.name ? .isSelected : [])
+            .listRowSeparator(.visible)
+            #if os(macOS)
+            .simultaneousGesture(TapGesture(count: 2).onEnded { start(name) })
+            #else
             .swipeActions {
                 Button("Delete", systemImage: "trash", role: .destructive) { confirmDeleting(name) }
             }
+            #endif
             .contextMenu {
-                Button("Start", systemImage: "play.fill") {
+                Button("Start", systemImage: "play.fill") { start(name) }
+                Button("Save As…", systemImage: "plus.square.on.square") {
                     model.load(name)
-                    model.start()
+                    model.naming = true
                 }
                 Button("Delete…", systemImage: "trash", role: .destructive) { confirmDeleting(name) }
             }
         }
     }
-    #endif
 
-    // configurationFooter is below the list: the configuration's name,
-    // Save, New and Delete.
-    private var configurationFooter: some View {
-        @Bindable var model = model
-        return VStack(spacing: 0) {
+    // saveBar is below the list while there is something to save.
+    private var saveBar: some View {
+        VStack(spacing: 0) {
             Divider()
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Name").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    Spacer()
-                    if model.unsaved && !model.name.isEmpty {
-                        Text("Unsaved changes").font(.caption).foregroundStyle(.orange)
-                    }
-                }
-                TextField("Name", text: $model.name, prompt: Text("Untitled"))
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit { if canSave { model.save() } }
-                    #if !os(macOS)
-                    .submitLabel(.done)
-                    #endif
+            ViewThatFits(in: .horizontal) { // the Mac's sidebar is narrower
                 HStack(spacing: 8) {
-                    Button { model.save() } label: {
-                        Label("Save", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(FooterButton(prominent: true))
-                    .disabled(!canSave)
-                    Button { model.newConfiguration() } label: {
-                        Label("New", systemImage: "plus").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(FooterButton())
-                    Button(role: .destructive) {
-                        if let n = model.current { confirmDeleting(n) }
-                    } label: {
-                        Label("Delete…", systemImage: "trash").labelStyle(.iconOnly) // no room for its title
-                    }
-                    .buttonStyle(FooterButton())
-                    .help("Delete the configuration")
-                    .accessibilityLabel("Delete the configuration")
-                    .disabled(model.current == nil)
+                    Text(model.name.isEmpty ? "Not saved" : "Unsaved")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    saveButtons
                 }
-                .lineLimit(1)
-                .fixedSize(horizontal: false, vertical: true)
-                #if os(macOS)
-                Text("Double-click a configuration to start it.")
-                    .font(.caption).foregroundStyle(.secondary)
-                #else
-                Text("Tap a configuration to load it; ▶ starts it.")
-                    .font(.caption).foregroundStyle(.secondary)
-                #endif
+                HStack(spacing: 8) {
+                    Spacer(minLength: 0)
+                    saveButtons
+                }
             }
+            .lineLimit(1)
             .padding(12)
         }
         .background(.bar)
     }
 
-    /// canSave: there is a name, and something to save under it.
-    private var canSave: Bool { !model.name.isEmpty && model.unsaved }
+    @ViewBuilder
+    private var saveButtons: some View {
+        if model.name.isEmpty {
+            Button("Save…") { model.save() }.buttonStyle(BarButton(prominent: true))
+        } else {
+            Button("Save As…") { model.naming = true }.buttonStyle(BarButton())
+            Button("Save") { model.save() }.buttonStyle(BarButton(prominent: true))
+        }
+    }
+
+    private func start(_ name: String) {
+        model.load(name)
+        model.start()
+    }
+
+    #if os(macOS)
+    private func move(_ direction: MoveCommandDirection) {
+        guard direction == .up || direction == .down, !model.saved.isEmpty else { return }
+        let last = model.saved.count - 1
+        guard let i = model.saved.firstIndex(of: model.name) else {
+            model.load(model.saved[direction == .down ? 0 : last])
+            return
+        }
+        model.load(model.saved[min(max(i + (direction == .down ? 1 : -1), 0), last)])
+    }
+    #endif
 
     private func confirmDeleting(_ n: String) {
         deleting = n
@@ -274,46 +277,33 @@ extension LauncherView {
     }
 }
 
-// ConfigRow is a saved configuration in the list: an icon for its kind
-// of Amiga, its name (with a dot while the one loaded has unsaved
-// changes), and its model and Kickstart.
+// ConfigRow is a saved configuration in the list: its name, its model and
+// Kickstart, and a tick if it is the one loaded.
 struct ConfigRow: View {
     @Environment(LauncherModel.self) private var model
     let name: String
 
     var body: some View {
-        let summary = model.summaries[name]
         let loaded = name == model.name
-        HStack(spacing: 10) {
-            Image(systemName: icon(summary?.model))
-                .font(.body)
-                .foregroundStyle(loaded ? Color.accentColor : .secondary)
-                .frame(width: 24)
+        HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(name)
-                        .fontWeight(loaded ? .semibold : .regular)
-                        .lineLimit(1)
-                    if loaded && model.unsaved {
-                        Circle().fill(.orange).frame(width: 7, height: 7)
-                            .accessibilityLabel("Unsaved changes")
-                    }
-                }
-                if let line = summary?.line, !line.isEmpty {
-                    Text(line).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(name)
+                    .fontWeight(loaded ? .semibold : .regular)
+                    .lineLimit(1)
+                if let line = model.summaries[name]?.line, !line.isEmpty {
+                    Text(line).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if loaded {
+                Image(systemName: "checkmark")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true) // the row is marked selected
+            }
         }
-        .padding(.vertical, 2)
-    }
-
-    // icon: the big-box Amigas are desktops; the rest are a keyboard.
-    private func icon(_ model: String?) -> String {
-        switch model {
-        case "A3000", "A4000": "desktopcomputer"
-        case nil, "": "cpu"
-        default: "keyboard"
-        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 }
 
@@ -330,15 +320,15 @@ func displayName(_ path: String) -> String {
 
 // MARK: - Controls
 
-// FooterButton is the sidebar footer's buttons: a capsule, filled with
+// BarButton is the save bar's buttons: a capsule, filled with
 // the accent colour when prominent, else tinted. (The iPad's sidebar
 // drew .bordered buttons with no bezel at all.)
-struct FooterButton: ButtonStyle {
+struct BarButton: ButtonStyle {
     var prominent = false
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let tint: Color = configuration.role == .destructive ? .red : .accentColor
+        let tint = Color.accentColor
         configuration.label
             .font(.subheadline.weight(.medium))
             .foregroundStyle(prominent ? .white : tint)

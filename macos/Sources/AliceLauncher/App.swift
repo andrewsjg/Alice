@@ -23,6 +23,8 @@ struct AliceApp: App {
             CommandGroup(replacing: .saveItem) {
                 Button("Save Configuration", systemImage: "square.and.arrow.down") { model.save() }
                     .keyboardShortcut("s")
+                Button("Save Configuration As…", systemImage: "plus.square.on.square") { model.naming = true }
+                    .keyboardShortcut("s", modifiers: [.command, .shift])
             }
         }
     }

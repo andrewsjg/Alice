@@ -15,7 +15,7 @@ final class LauncherModel {
         didSet { if saved != oldValue { refreshSummaries() } }
     }
     var summaries: [String: ConfigSummary] = [:] // the saved configurations', by name
-    var selection: String?
+    var naming = false // asking for a name to save under
     var status = ""
     var statusIsError = false
     var tab = Tab.machine
@@ -76,7 +76,6 @@ final class LauncherModel {
         if let s = r.saved {
             saved = s
         }
-        selection = saved.contains(name) ? name : nil
         if let e = r.error {
             say(e, error: true)
         } else if let s = r.status {
@@ -106,10 +105,6 @@ final class LauncherModel {
 
     // MARK: Saved configurations
 
-    /// current is the saved configuration being edited: the one selected,
-    /// else the one loaded.
-    var current: String? { selection ?? (saved.contains(name) ? name : nil) }
-
     func load(_ n: String) {
         guard n != name || !saved.contains(n) else { return }
         let r = bridge.call(Request(op: "load", name: n))
@@ -117,8 +112,18 @@ final class LauncherModel {
         if r.ok { markSaved() }
     }
 
+    /// save saves the settings under their name, or asks for one.
     func save() {
-        let r = bridge.call(Request(op: "save", name: name, settings: settings))
+        if name.isEmpty {
+            naming = true
+        } else {
+            save(as: name)
+        }
+    }
+
+    func save(as n: String) {
+        let r = bridge.call(Request(op: "save", name: n, settings: settings))
+        if r.ok { name = n }
         apply(r)
         if r.ok {
             markSaved()
@@ -138,7 +143,6 @@ final class LauncherModel {
             settings = s
         }
         name = ""
-        selection = nil
         savedAs = nil
         say("New configuration: the default A500 settings")
     }

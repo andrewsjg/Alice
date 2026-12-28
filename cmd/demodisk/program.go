@@ -1,0 +1,356 @@
+package main
+
+// The program on the disk. It takes the machine over: a Copper list, four
+// bitplanes, two sprites, one of Paula's channels, and the mouse, joystick
+// and keyboard read from the hardware. A5 is the custom chips throughout.
+
+const (
+	width, height = 320, 256
+	planeBytes    = width / 8 * height
+	planes        = 4 // the last is the ink, drawn on the running Amiga
+
+	// The canvas, where ink goes: the pixels inside its frame.
+	canvasX0, canvasY0, canvasX1, canvasY1 = 12, 88, 308, 224
+
+	firstLine = 0x2C // the raster line of the picture's top
+)
+
+// bootCode loads the size bytes after the boot block into chip RAM and
+// jumps to them. Kickstart calls it with ExecBase in A6 and the disk's
+// open trackdisk request in A1.
+func bootCode(size int) ([]byte, error) {
+	a := newAsm()
+	a.w(0x2649) // move.l a1,a3
+	a.w(0x203C) // move.l #size,d0
+	a.l(size)
+	a.w(0x7202)       // moveq #MEMF_CHIP,d1
+	a.w(0x4EAE, -198) // jsr AllocMem(a6)
+	a.w(0x2840)       // move.l d0,a4
+	a.w(0x4A80)       // tst.l d0
+	a.ref("fail", 0x6700)
+	a.w(0x224B)                // move.l a3,a1
+	a.w(0x337C, 2, 28)         // move.w #CMD_READ,io_Command(a1)
+	a.w(0x237C)                // move.l #size,io_Length(a1)
+	a.l(size)                  //
+	a.w(36)                    //
+	a.w(0x234C, 40)            // move.l a4,io_Data(a1)
+	a.w(0x237C, 0, 1024, 44)   // move.l #1024,io_Offset(a1)
+	a.w(0x4EAE, -456)          // jsr DoIO(a6)
+	a.w(0x4A00)                // tst.b d0
+	a.ref("fail", 0x6600)      //
+	a.w(0x224B, 0x337C, 9, 28) // TD_MOTOR,
+	a.w(0x42A9, 36)            // off
+	a.w(0x4EAE, -456)          // jsr DoIO(a6)
+	a.w(0x4ED4)                // jmp (a4)
+	a.label("fail")
+	a.w(0x70FF, 0x4E75) // moveq #-1,d0; rts
+	return a.link()
+}
+
+// mainCode is the program, with pic (its bitplanes, one after another)
+// at its end.
+func mainCode(pic []byte) ([]byte, error) {
+	a := newAsm()
+	a.w(0x4BF9, 0x00DF, 0xF000) // lea $DFF000,a5
+	a.w(0x3B7C, 0x7FFF, 0x09A)  // move.w #$7FFF,INTENA(a5)
+	a.w(0x3B7C, 0x7FFF, 0x09C)  // INTREQ
+	a.w(0x3B7C, 0x7FFF, 0x096)  // DMACON
+	a.w(0x3B7C, 0xFF00, 0x034)  // POTGO: the right button's line high
+
+	// Put the bitplanes' and sprites' addresses in the Copper list.
+	a.ref("picture", 0x41FA) // lea picture(pc),a0
+	a.w(0x2008)              // move.l a0,d0
+	a.ref("copplanes", 0x43FA)
+	a.w(0x7400 | planes - 1) // moveq #planes-1,d2
+	a.label("setplane")
+	a.w(0x3340, 6, 0x4840, 0x3340, 2, 0x4840) // d0's low, high words
+	a.w(0x0680)                               // addi.l #planeBytes,d0
+	a.l(planeBytes)
+	a.w(0x5089) // addq.l #8,a1
+	a.ref("setplane", 0x51CA)
+	a.ref("copsprites", 0x43FA)
+	for _, s := range []string{"pointer", "nosprite", "star", "nosprite", "nosprite", "nosprite", "nosprite", "nosprite"} {
+		a.ref(s, 0x41FA)
+		a.w(0x2008, 0x3340, 6, 0x4840, 0x3340, 2, 0x5089)
+	}
+	a.ref("copper", 0x41FA)
+	a.w(0x2B48, 0x080)         // move.l a0,COP1LC(a5)
+	a.w(0x426D, 0x088)         // clr.w COPJMP1(a5)
+	a.ref("sample", 0x41FA)    //
+	a.w(0x2B48, 0x0A0)         // move.l a0,AUD0LC(a5)
+	a.w(0x3B7C, 16, 0x0A4)     // AUD0LEN: 16 words
+	a.w(0x3B7C, 252, 0x0A6)    // AUD0PER
+	a.w(0x426D, 0x0A8)         // AUD0VOL: silent
+	a.w(0x3B7C, 0x83A1, 0x096) // DMA: bitplanes, Copper, sprites, sound
+	a.ref("vars", 0x47FA)      // lea vars(pc),a3
+	a.w(0x376D, 0x00A, vMouse) // move.w JOY0DAT(a5),vMouse(a3)
+
+	a.label("frame")
+	a.w(0x082D, 5, 0x01F) // btst #5,INTREQR+1(a5): the vertical blank
+	a.ref("frame", 0x6700)
+	a.w(0x3B7C, 0x0020, 0x09C)
+	a.ref("sound", 0x6100)
+	a.ref("keys", 0x6100)
+	a.ref("mouse", 0x6100)
+	a.ref("joystick", 0x6100)
+	a.ref("frame", 0x6000)
+
+	// The note dies away.
+	a.label("sound")
+	a.w(0x302B, vVolume) // move.w vVolume(a3),d0
+	a.ref("quiet", 0x6700)
+	a.w(0x5340)          // subq.w #1,d0
+	a.w(0x3740, vVolume) // move.w d0,vVolume(a3)
+	a.label("quiet")
+	a.w(0x3B40, 0x0A8) // move.w d0,AUD0VOL(a5)
+	a.w(0x4E75)
+
+	// note plays the note for D0.
+	a.label("note")
+	a.w(0x0240, 15) // andi.w #15,d0
+	a.w(0xD040)     // add.w d0,d0
+	a.ref("notes", 0x41FA)
+	a.w(0x3B70, 0x0000, 0x0A6) // move.w (a0,d0.w),AUD0PER(a5)
+	a.w(0x377C, 40, vVolume)   // move.w #40,vVolume(a3)
+	a.w(0x4E75)
+
+	// The keyboard: each key pressed plays a note.
+	a.label("keys")
+	a.w(0x0839, 3, 0x00BF, 0xED01) // btst #3,CIAAICR
+	a.ref("nokey", 0x6700)
+	a.w(0x1239, 0x00BF, 0xEC01)    // move.b CIAASDR,d1
+	a.w(0x08F9, 6, 0x00BF, 0xEE01) // bset #6,CIAACRA: the handshake,
+	a.w(0x7403)                    // moveq #3,d2: at least 85 us, so
+	a.label("line")                // wait for the beam to change line
+	a.w(0x102D, 0x006)             // move.b VHPOSR(a5),d0
+	a.label("same")                //   four times
+	a.w(0xB02D, 0x006)             // cmp.b VHPOSR(a5),d0
+	a.ref("same", 0x6700)
+	a.ref("line", 0x51CA)
+	a.w(0x08B9, 6, 0x00BF, 0xEE01) // bclr #6,CIAACRA
+	a.w(0x4601, 0xE219)            // not.b d1; ror.b #1,d1
+	a.ref("nokey", 0x6B00)         // released
+	a.w(0x3001)                    // move.w d1,d0
+	a.ref("note", 0x6100)
+	a.label("nokey")
+	a.w(0x4E75)
+
+	// The mouse moves the pointer; its left button draws, its right one
+	// wipes the canvas.
+	a.label("mouse")
+	a.w(0x302D, 0x00A)  // move.w JOY0DAT(a5),d0
+	a.w(0x322B, vMouse) // move.w vMouse(a3),d1
+	a.w(0x3740, vMouse) // move.w d0,vMouse(a3)
+	a.w(0x3400, 0x9401) // move.w d0,d2; sub.b d1,d2: across
+	a.w(0x4882)         // ext.w d2
+	a.w(0xE048, 0xE049) // lsr.w #8,d0; lsr.w #8,d1
+	a.w(0x9001, 0x4880) // sub.b d1,d0; ext.w d0: down
+	a.w(0x3600)         // move.w d0,d3
+	a.w(0x45EB, vPointer)
+	a.ref("move", 0x6100)
+	a.ref("pointer", 0x41FA)
+	a.ref("place", 0x6100)
+	a.w(0x0839, 6, 0x00BF, 0xE001) // btst #6,CIAAPRA
+	a.ref("nodraw", 0x6600)
+	a.ref("draw", 0x6100)
+	a.label("nodraw")
+	a.w(0x082D, 2, 0x016) // btst #2,POTINP(a5)
+	a.ref("nowipe", 0x6600)
+	a.ref("picture", 0x41FA)
+	a.w(0xD0FC, (planes-1)*planeBytes) // adda.w #,a0: the ink
+	a.w(0x303C, planeBytes/4-1)        // move.w #planeBytes/4-1,d0
+	a.label("wipe")
+	a.w(0x4298) // clr.l (a0)+
+	a.ref("wipe", 0x51C8)
+	a.label("nowipe")
+	a.w(0x4E75)
+
+	// The joystick in port 2 moves the star; its button draws and plays.
+	a.label("joystick")
+	a.w(0x302D, 0x00C)          // move.w JOY1DAT(a5),d0
+	a.w(0x3200, 0xE249, 0xB141) // move.w d0,d1; lsr.w #1,d1; eor.w d0,d1
+	a.w(0x7400, 0x7600)         // moveq #0,d2; moveq #0,d3
+	for _, t := range []struct{ bit, reg, step int }{
+		{1, 0, 0x5442}, // right: addq.w #2,d2
+		{9, 0, 0x5542}, // left: subq.w #2,d2
+		{0, 1, 0x5443}, // down
+		{8, 1, 0x5543}, // up
+	} {
+		a.w(0x0800|t.reg, t.bit) // btst #bit,dreg
+		a.w(0x6702, t.step)      // beq.s over the step
+	}
+	a.w(0x45EB, vStar)
+	a.ref("move", 0x6100)
+	a.ref("star", 0x41FA)
+	a.ref("place", 0x6100)
+	a.w(0x0839, 7, 0x00BF, 0xE001) // btst #7,CIAAPRA
+	a.ref("nofire", 0x6600)
+	a.w(0x302A, 0) // the note goes with the star's place
+	a.w(0xEA48)    // lsr.w #5,d0
+	a.ref("note", 0x6100)
+	a.ref("draw", 0x6100)
+	a.label("nofire")
+	a.w(0x4E75)
+
+	// move adds D2, D3 to the X, Y at A2, on the screen, keeping where it
+	// was after them.
+	a.label("move")
+	a.w(0x2552, 4)                                  // move.l (a2),4(a2)
+	a.w(0xD452, 0x6A02, 0x7400)                     // add.w (a2),d2; bpl.s; moveq #0,d2
+	a.w(0x0C42, width-1, 0x6F04, 0x343C, width-1)   // cmpi; ble.s; move.w #,d2
+	a.w(0xD66A, 2, 0x6A02, 0x7600)                  // add.w 2(a2),d3
+	a.w(0x0C43, height-1, 0x6F04, 0x363C, height-1) //
+	a.w(0x3482, 0x3543, 2, 0x4E75)                  // move.w d2,(a2); d3,2(a2)
+
+	// place puts the sprite at A0 (16 lines) at the X, Y at A2, its hot
+	// spot in its middle.
+	a.label("place")
+	a.w(0x3012, 0x0640, 128-8) // X
+	a.w(0x322A, 2, 0x0641, firstLine-8)
+	a.w(0x3401, 0x0642, 16) // d2 = the line after it
+	a.w(0x7600)             // moveq #0,d3: SPRxCTL's low byte
+	a.w(0xE248, 0xD743)     // lsr.w #1,d0; addx.w d3,d3: X's bit 0
+	a.w(0x0801, 8, 0x6704, 0x08C3, 2)
+	a.w(0x0802, 8, 0x6704, 0x08C3, 1)
+	a.w(0x1081)    // move.b d1,(a0): the first line
+	a.w(0x1140, 1) // move.b d0,1(a0)
+	a.w(0x1142, 2) // move.b d2,2(a0)
+	a.w(0x1143, 3) // move.b d3,3(a0)
+	a.w(0x4E75)
+
+	// draw inks the line from where the X, Y at A2 was to where it is.
+	a.label("draw")
+	a.w(0x342A, 4, 0x362A, 6) // d2, d3 = from
+	a.w(0x3812, 0x9842)       // move.w (a2),d4; sub.w d2,d4
+	a.w(0x3A2A, 2, 0x9A43)    // d5 = down
+	a.w(0x3C04, 0x6A02, 0x4446)
+	a.w(0x3E05, 0x6A02, 0x4447)
+	a.w(0xBE46, 0x6F02, 0x3C07)         // d6 = the longer of them
+	a.w(0x4A46, 0x6602, 0x7C01)         // at least one step
+	a.w(0xE144, 0x48C4, 0x89C6)         // asl.w #8,d4; ext.l d4; divs d6,d4
+	a.w(0xE145, 0x48C5, 0x8BC6)         // d5 the same: steps in 1/256ths
+	a.w(0x48C2, 0xE182, 0x48C3, 0xE183) // d2, d3 in 1/256ths, long
+	a.w(0x48C4, 0x48C5)
+	a.label("step")
+	a.w(0x2002, 0xE080, 0x2203, 0xE081) // d0, d1 = the point
+	a.ref("dot", 0x6100)
+	a.w(0xD484, 0xD685) // add.l d4,d2; add.l d5,d3
+	a.ref("step", 0x51CE)
+	a.w(0x4E75)
+
+	// dot inks 3 by 3 pixels at D0, D1, if they are on the canvas.
+	a.label("dot")
+	for _, t := range []struct{ op, v, branch int }{
+		{0x0C40, canvasX0 + 1, 0x6D00}, {0x0C40, canvasX1 - 1, 0x6C00},
+		{0x0C41, canvasY0 + 1, 0x6D00}, {0x0C41, canvasY1 - 1, 0x6C00},
+	} {
+		a.w(t.op, t.v)
+		a.ref("off", t.branch)
+	}
+	a.w(0x5340, 0x5341)  // its top left
+	a.w(0xC2FC, width/8) // mulu #40,d1
+	a.ref("picture", 0x41FA)
+	a.w(0xD0FC, (planes-1)*planeBytes) // adda.w #,a0: the ink
+	a.w(0xD1C1)                        // adda.l d1,a0
+	a.w(0x3200, 0xE849)                // move.w d0,d1; lsr.w #4,d1
+	a.w(0xD241)                        // add.w d1,d1
+	a.w(0xD0C1)                        // adda.w d1,a0
+	a.w(0x0240, 15)
+	a.w(0x223C, 0xE000, 0) // move.l #$E0000000,d1
+	a.w(0xE0A9)            // lsr.l d0,d1
+	a.w(0x8390)            // or.l d1,(a0)
+	a.w(0x83A8, width/8)
+	a.w(0x83A8, width/8*2)
+	a.label("off")
+	a.w(0x4E75)
+
+	a.label("vars")
+	a.w(0, 0)               // vMouse, vVolume
+	a.w(160, 150, 160, 150) // vPointer
+	a.w(240, 150, 240, 150) // vStar
+	a.label("notes")        // two octaves and more of a pentatonic scale
+	for _, hz := range []float64{220, 246.9, 277.2, 329.6, 370, 440, 493.9, 554.4, 659.3, 740, 880, 659.3, 554.4, 493.9, 440, 329.6} {
+		a.w(int(3546895 / (32 * hz)))
+	}
+	a.label("sample")
+	for i := 0; i < 32; i++ { // a triangle
+		v := i*16 - 128
+		if i >= 16 {
+			v = 383 - i*16
+		}
+		a.b = append(a.b, byte(max(-127, min(127, v))))
+	}
+
+	a.label("pointer")
+	sprite(a, []string{
+		".......#........", ".......#........", ".......#........", ".......#........",
+		"................", "................", ".......o........", "####..ooo..####.",
+		".......o........", "................", "................", ".......#........",
+		".......#........", ".......#........", ".......#........", "................",
+	})
+	a.label("star")
+	sprite(a, []string{
+		".......#........", ".......#........", "......###.......", "......#o#.......",
+		".....##o##......", "######ooo######.", ".####ooooo####..", "..###ooooo###...",
+		"...##ooooo##....", "...##ooooo##....", "...#ooo#ooo#....", "..##oo###oo##...",
+		"..##o##.##o##...", ".####.....####..", ".##.........##..", "................",
+	})
+	a.label("nosprite")
+	a.w(0, 0)
+
+	a.label("copper")
+	a.w(0x08E, firstLine<<8|0x81, 0x090, 0x2CC1, 0x092, 0x0038, 0x094, 0x00D0)
+	a.w(0x100, planes<<12|0x200, 0x102, 0, 0x104, 0x0024, 0x108, 0, 0x10A, 0)
+	a.w(0x106, 0x0C00, 0x10C, 0x0011, 0x1FC, 0) // AGA's extras, off
+	for i, c := range palette {
+		a.w(0x180+2*i, rgb4(c))
+	}
+	a.w(0x1A2, 0xFFF, 0x1A4, 0xF43, 0x1A6, 0xFFF) // the pointer
+	a.w(0x1AA, 0xFD2, 0x1AC, 0xFFA, 0x1AE, 0xFFF) // the star
+	a.label("copplanes")
+	for i := 0; i < planes; i++ {
+		a.w(0x0E0+4*i, 0, 0x0E2+4*i, 0)
+	}
+	a.label("copsprites")
+	for i := 0; i < 8; i++ {
+		a.w(0x120+4*i, 0, 0x122+4*i, 0)
+	}
+	for y := 0; y < height; y += 4 {
+		line := y + firstLine
+		if line == 256 {
+			a.w(0xFFDF, 0xFFFE) // past line 255, where the count wraps
+		}
+		a.w(line&0xFF<<8|0x07, 0xFFFE)
+		a.w(0x180, rgb4(sky(y)), 0x180+2*inkColour, rgb4(rainbow(y)))
+	}
+	a.w(0xFFFF, 0xFFFE)
+
+	a.label("picture")
+	a.b = append(a.b, pic...)
+	return a.link()
+}
+
+// The variables, from A3.
+const (
+	vMouse   = 0 // JOY0DAT last time
+	vVolume  = 2
+	vPointer = 4 // X, Y, and where it was
+	vStar    = 12
+)
+
+func sprite(a *asm, rows []string) {
+	a.w(0, 0) // SPRxPOS, SPRxCTL
+	for _, r := range rows {
+		var p, q int
+		for i, c := range r {
+			if c == '#' {
+				p |= 0x8000 >> i
+			}
+			if c == 'o' {
+				q |= 0x8000 >> i
+			}
+		}
+		a.w(p, q)
+	}
+	a.w(0, 0)
+}
