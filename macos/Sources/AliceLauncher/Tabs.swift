@@ -150,6 +150,24 @@ struct MemoryTab: View {
     }
 }
 
+/// Wording is what differs between the Mac's text and the iPad's, which has
+/// a keyboard only if one is attached.
+private enum Wording {
+    #if os(macOS)
+    static let device = "this computer"
+    static let nextDisk = "Cmd+F11"
+    static let otherDisks = "the rest go to Cmd+F11."
+    static let warp = "Start in warp mode (Cmd+W toggles)"
+    static let home = "The folder Alice starts in"
+    #else
+    static let device = "this iPad"
+    static let nextDisk = "Next Disk"
+    static let otherDisks = "for the rest, tap the drive in the running Amiga's controls, then Next Disk."
+    static let warp = "Start in warp mode"
+    static let home = "On My iPad > Alice"
+    #endif
+}
+
 struct FloppyTab: View {
     @Environment(LauncherModel.self) private var model
 
@@ -163,7 +181,7 @@ struct FloppyTab: View {
                         model.settings.drives[n] = []
                     }
                     if disks.count > 1 {
-                        Note("and \(disks.count - 1) more disk(s) for Cmd+F11")
+                        Note("and \(disks.count - 1) more disk(s) for \(Wording.nextDisk)")
                     }
                 }
             }
@@ -174,7 +192,7 @@ struct FloppyTab: View {
                 ])
                 Toggle("Write-protect all disks (the image files are never changed)", isOn: $model.settings.writeProtect)
             } footer: {
-                Note("Drop a disk image on a drive to put it in. A zip of several disks inserts the boot disk; the rest go to Cmd+F11.")
+                Note("Drop a disk image on a drive to put it in. A zip of several disks inserts the boot disk; \(Wording.otherDisks)")
             }
         }
     }
@@ -436,17 +454,25 @@ struct PortsTab: View {
             Section("Network") {
                 Toggle(isOn: $model.settings.bsdSocket) {
                     Text("bsdsocket.library")
-                    Text("Amiga TCP/IP software uses this computer's network.")
+                    Text("Amiga TCP/IP software uses \(Wording.device)'s network.")
                 }
                 Toggle(isOn: $model.settings.a2065) {
                     Text("A2065 Ethernet (Amiga Unix)")
+                    #if os(macOS)
                     Text("10.0.2.15, through this computer; telnet to localhost 2323 reaches it.")
+                    #else // where nothing could telnet to it, as with the serial port
+                    Text("10.0.2.15, through this iPad.")
+                    #endif
                 }
             }
         } and: {
             Section("Joystick") {
                 Toggle(isOn: $model.settings.joyKeys) {
+                    #if os(macOS)
                     Text("Arrow keys and Right Ctrl/Alt (Ctrl+F12 toggles)")
+                    #else
+                    Text("Hardware keyboard: arrow keys, and Right Ctrl or Option to fire")
+                    #endif
                     Text("A gamepad, if connected, is always the joystick.")
                 }
                 Toggle(isOn: $model.settings.joyAnalog) {
@@ -477,17 +503,19 @@ struct DisplayTab: View {
 
     var body: some View {
         @Bindable var model = model
-        let here = "The folder Alice starts in"
+        let here = Wording.home
         SettingsForm {
             Section {
+                #if os(macOS) // the iPad's picture fills the screen
                 Choice(title: "Window size", value: $model.settings.scale, options: [
                     ("1×", 1), ("2×", 2), ("3×", 3), ("4×", 4),
                 ], other: { "\($0)×" })
+                #endif
                 Toggle("Show the overscan area (720×284)", isOn: $model.settings.overscan)
                 #if os(macOS) // the iPad's machine has its own controls (MachineBar)
                 Toggle("Status bar with the activity lights", isOn: $model.settings.statusBar)
                 #endif
-                Toggle("Start in warp mode (Cmd+W toggles)", isOn: $model.settings.warp)
+                Toggle(Wording.warp, isOn: $model.settings.warp)
                 Toggle("No sound", isOn: $model.settings.mute)
             }
         } and: {

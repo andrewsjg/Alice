@@ -14,6 +14,7 @@ struct MachineStatus: Decodable, Equatable {
         var unit: Int
         var track: Int
         var disk: String?
+        var disks: Int? // how many Next Disk goes through
         var state: String? // power, dim, read, write; nil off
         var id: String { label }
     }
@@ -64,10 +65,10 @@ final class MachineBarModel {
     }
 
     /// stayAWhile keeps the controls for a few seconds more.
-    func stayAWhile() {
+    func stayAWhile(_ seconds: Double = 5) {
         hide?.cancel()
         hide = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled, let self, !self.holding else { return }
             // The controls fade where they are; only then does the handle
             // take their place, as the bar's size changing mid-fade made
@@ -87,6 +88,10 @@ struct MachineBar: View {
     @State private var confirming: Confirm?
 
     enum Confirm { case power, settings }
+
+    /// How long the controls stay for an open menu, which would go with
+    /// them. SwiftUI doesn't say when one closes.
+    private let menuTime = 30.0
 
     var body: some View {
         VStack(spacing: 10) {
@@ -147,15 +152,20 @@ struct MachineBar: View {
         HStack(spacing: 16) {
             ForEach(s.lights) { l in
                 if l.unit >= 0 {
-                    // A drive: tap to insert a disk, touch and hold to eject it.
-                    Button { tapped { AliceInsertDisk(l.unit) } } label: { DriveLight(light: l) }
-                        .contextMenu {
-                            Button("Insert Disk…", systemImage: "square.and.arrow.down") { AliceInsertDisk(l.unit) }
-                            Button("Eject", systemImage: "eject") { AliceEject(l.unit) }
+                    // A drive: tap for its menu.
+                    Menu {
+                        Group {
+                            if (l.disks ?? 0) > 1 {
+                                Button("Next Disk", systemImage: "arrow.forward.square") { tapped { AliceNextDisk(l.unit) } }
+                            }
+                            Button("Insert Disk…", systemImage: "square.and.arrow.down") { tapped { AliceInsertDisk(l.unit) } }
+                            Button("Eject", systemImage: "eject") { tapped { AliceEject(l.unit) } }
                                 .disabled(l.disk == nil)
                         }
+                        .onAppear { bar.stayAWhile(menuTime) }
+                    } label: { DriveLight(light: l) }
                         .accessibilityLabel("DF\(l.unit): \(l.disk ?? "empty")")
-                        .accessibilityHint("Insert a disk")
+                        .accessibilityHint("Change or eject the disk")
                 } else {
                     ActivityLight(light: l)
                 }
@@ -163,15 +173,18 @@ struct MachineBar: View {
             Rectangle().fill(.white.opacity(0.25)).frame(width: 1, height: 28)
             ControlButton(bar.keyboardShown ? "keyboard.chevron.compact.down" : "keyboard",
                           bar.keyboardShown ? "Hide the keyboard" : "Show the keyboard") { tapped(bar.toggleKeyboard) }
-            ControlButton(bar.joystickShown ? "gamecontroller.fill" : "gamecontroller",
-                          bar.joystickShown ? "Hide the joystick" : "Show the joystick") { tapped(bar.toggleJoystick) }
-                // Touch and hold: a stick or a D-pad.
-                .contextMenu {
-                    Picker("Style", selection: Binding(get: { bar.joystickDPad }, set: { d in tapped { bar.chooseDPad(d) } })) {
-                        Label("Stick", systemImage: "circle.circle").tag(false)
-                        Label("D-pad", systemImage: "dpad").tag(true)
-                    }
+            // The joystick: tap to show or hide it, touch and hold for a stick
+            // or a D-pad.
+            Menu {
+                Picker("Style", selection: Binding(get: { bar.joystickDPad }, set: { d in tapped { bar.chooseDPad(d) } })) {
+                    Label("Stick", systemImage: "circle.circle").tag(false)
+                    Label("D-pad", systemImage: "dpad").tag(true)
                 }
+                .onAppear { bar.stayAWhile(menuTime) }
+            } label: {
+                ControlSymbol(symbol: bar.joystickShown ? "gamecontroller.fill" : "gamecontroller")
+            } primaryAction: { tapped(bar.toggleJoystick) }
+                .accessibilityLabel(bar.joystickShown ? "Hide the joystick" : "Show the joystick")
             ControlButton("hare", s.warp ? "Turn warp off" : "Warp", tint: s.warp ? .yellow : .white,
                           on: s.warp) { tapped { AliceToggleWarp() } }
             ControlButton("arrow.counterclockwise", "Reset") { tapped { AliceReset() } }
@@ -191,6 +204,22 @@ struct MachineBar: View {
     }
 }
 
+/// ControlSymbol is what a round button of the bar shows.
+private struct ControlSymbol: View {
+    let symbol: String
+    var tint: Color = .white
+    var on = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.title3.weight(.medium))
+            .foregroundStyle(tint)
+            .frame(width: 44, height: 44)
+            .background(on ? tint.opacity(0.25) : .white.opacity(0.08), in: Circle())
+            .contentShape(Circle())
+    }
+}
+
 /// ControlButton is one of the bar's round buttons.
 private struct ControlButton: View {
     let symbol: String
@@ -205,12 +234,7 @@ private struct ControlButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.title3.weight(.medium))
-                .foregroundStyle(tint)
-                .frame(width: 44, height: 44)
-                .background(on ? tint.opacity(0.25) : .white.opacity(0.08), in: Circle())
-                .contentShape(Circle())
+            ControlSymbol(symbol: symbol, tint: tint, on: on)
         }
         .accessibilityLabel(label)
         .accessibilityAddTraits(on ? .isSelected : [])

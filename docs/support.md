@@ -41,6 +41,10 @@ moves, A (Cross) fires, and B (Circle) is the second button. The on-screen
 joystick hides while it's connected; its button in the controls still
 shows it.
 
+**The game asks for its next disk.** Tap the drive in the controls,
+then **Next Disk** if you started from a zip of several disks (or press
+Cmd+F11 on a hardware keyboard), or **Insert Disk…** to choose a file.
+
 **It says WHDLoad isn't here yet.** Alice doesn't download it for you. Get
 `WHDLoad_usr.lha` from whdload.de and, for games that emulate a Kickstart,
 `skick346.lha` from aminet.net (in util/boot). Put them in *On My iPad >

@@ -260,6 +260,16 @@ func InsertDisk(unit int) {
 	}
 }
 
+// NextDisk swaps to the next disk in DFunit:'s list: a zip of several
+// disks, or those inserted before.
+func NextDisk(unit int) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.disp != nil {
+		g.disp.NextDisk(unit)
+	}
+}
+
 // Eject takes the disk out of DFunit:.
 func Eject(unit int) {
 	g.mu.Lock()

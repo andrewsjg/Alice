@@ -163,8 +163,8 @@ mouse:
 
 **The controls** float at the foot of the picture and fade to a small
 handle after a few seconds; tap the handle to bring them back. They hold:
-- the activity lights, with each drive's disk: tap a drive to insert a
-  disk, or touch and hold it for Insert Disk… and Eject;
+- the activity lights, with each drive's disk: tap a drive for Next
+  Disk (with several, as from a zip), Insert Disk… and Eject;
 - the on-screen keyboard, an A500's, docked below the picture. Keys can be
   held, and several at once. Shift, Ctrl, Alt and the Amiga keys latch
   for the next key;

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -53,12 +54,17 @@ func (d *Display) pollDiskKeys() {
 	case ebiten.IsKeyPressed(ebiten.KeyShift):
 		d.Eject(unit)
 	case ebiten.IsKeyPressed(ebiten.KeyMeta):
-		disks := d.Disks[unit]
-		if len(disks) > 0 {
-			d.insert(unit, (d.DiskIndex[unit]+1)%len(disks))
-		}
+		d.NextDisk(unit)
 	default:
 		d.InsertDisk(unit)
+	}
+}
+
+// NextDisk swaps to the next disk in the drive's list, the first again
+// after the last.
+func (d *Display) NextDisk(unit int) {
+	if disks := d.Disks[unit]; len(disks) > 0 {
+		d.insert(unit, (d.DiskIndex[unit]+1)%len(disks))
 	}
 }
 
@@ -169,7 +175,11 @@ func (d *Display) insert(unit, i int) {
 	}
 	more := ""
 	if n := len(d.Disks[unit]); n > 1 {
-		more = fmt.Sprintf(" (disk %d of %d; Cmd+F11 for the next)", i+1, n)
+		next := "; Cmd+F11 for the next"
+		if runtime.GOOS == "ios" {
+			next = "" // the drive's menu has it
+		}
+		more = fmt.Sprintf(" (disk %d of %d%s)", i+1, n, next)
 	}
 	d.message("DF%d: %s%s", unit, name, more)
 }

@@ -16,6 +16,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 
 	"github.com/andrewsjg/alice/amiga"
@@ -161,7 +162,10 @@ func Handle(req Request) (resp Response) {
 			return fail("Saving: %v", err)
 		}
 		resp.Saved = config.Saved()
-		resp.Status = fmt.Sprintf("Saved %s (start it from the command line with --config %q)", req.Name, req.Name)
+		resp.Status = "Saved " + req.Name
+		if runtime.GOOS != "ios" { // the iPad has no command line
+			resp.Status += fmt.Sprintf(" (start it from the command line with --config %q)", req.Name)
+		}
 	case "delete":
 		if err := os.Remove(config.SavedPath(req.Name)); err != nil {
 			return fail("Deleting: %v", err)

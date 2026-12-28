@@ -217,6 +217,7 @@ type Light struct {
 	Unit  int    `json:"unit"`            // the floppy drive, or -1
 	Track int    `json:"track"`           // a floppy drive's head's
 	Disk  string `json:"disk,omitempty"`  // the disk in a floppy drive
+	Disks int    `json:"disks,omitempty"` // how many NextDisk goes through
 	State string `json:"state,omitempty"` // lit: "power", "dim" (power, filter off), "read", "write"; "" off
 }
 
@@ -236,6 +237,7 @@ func (d *Display) Status() Status {
 		if l.unit >= 0 {
 			light.Label = fmt.Sprintf("DF%d", l.unit)
 			light.Track, light.Disk = l.track, d.diskName(l.unit)
+			light.Disks = len(d.Disks[l.unit])
 		}
 		switch l.on {
 		case nil:
