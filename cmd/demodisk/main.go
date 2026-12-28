@@ -2,7 +2,7 @@
 // our own, free to give away, for App Store screenshots and for Apple's
 // reviewers. It needs no Kickstart: the built-in AROS ROM boots it.
 //
-//	go run ./cmd/demodisk ios/AppStore/Alice-Test-Disk.adf
+//	go run ./cmd/demodisk Alice-Test-Disk.adf
 package main
 
 import (

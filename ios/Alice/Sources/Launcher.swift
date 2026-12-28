@@ -195,6 +195,7 @@ struct AmigaScreen: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> AmigaViewController { AmigaViewController() }
     func updateUIViewController(_ vc: AmigaViewController, context: Context) {
+        vc.running = running
         if running {
             DispatchQueue.main.async { vc.takeKeys() }
         }

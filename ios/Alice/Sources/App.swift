@@ -4,6 +4,7 @@
 // Mac (Launcher.swift). ROMs, disks and hardfiles live in the app's
 // Documents folder, which the Files app shows as "On My iPad > Alice".
 import Alice
+import GameController
 import SwiftUI
 import UIKit
 
@@ -45,7 +46,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 /// see-through, over the picture's foot when shown, and the machine's
 /// controls (MachineBar) floating above it; the picture keeps its size.
 /// The on-screen joystick (Joystick.swift) lies over the picture too,
-/// when shown, where it was left.
+/// when shown, where it was left. A game controller takes its place.
 final class AmigaViewController: UIViewController {
     private let amiga = EbitenController()
     private let keyboard = AmigaKeyboardView()
@@ -55,6 +56,12 @@ final class AmigaViewController: UIViewController {
     private lazy var barHost = UIHostingController(rootView: MachineBar(bar: bar))
     private var keyboardShown: NSLayoutConstraint!
     private var keyboardHidden: NSLayoutConstraint!
+    private var controllerConnected = false
+
+    /// running: the machine is on, not the settings.
+    var running = false {
+        didSet { keepAwake() }
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -122,6 +129,7 @@ final class AmigaViewController: UIViewController {
             showKeyboard(true)
         }
         showJoystick(UserDefaults.standard.bool(forKey: "joystickShown"))
+        watchControllers()
     }
 
     override func viewDidLayoutSubviews() {
@@ -154,13 +162,48 @@ final class AmigaViewController: UIViewController {
     }
 
     /// showJoystick shows the on-screen joystick or hides it, letting go of
-    /// it, and remembers which for next time.
-    private func showJoystick(_ show: Bool) {
+    /// it, and (remember) keeps which for next time.
+    private func showJoystick(_ show: Bool, remember: Bool = true) {
         for p in pads {
             if !show { p.letGo() }
             p.isHidden = !show
         }
         bar.joystickShown = show
-        UserDefaults.standard.set(show, forKey: "joystickShown")
+        if remember { UserDefaults.standard.set(show, forKey: "joystickShown") }
+    }
+
+    /// watchControllers follows game controllers coming and going. Go reads
+    /// them itself, through Ebitengine (amiga/display_joystick.go).
+    private func watchControllers() {
+        if #available(iOS 18, *) {
+            // Their buttons are the Amiga's, not presses of the bar's.
+            let interaction = GCEventInteraction()
+            interaction.handledEventTypes = .gamepad
+            view.addInteraction(interaction)
+        }
+        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect] {
+            NotificationCenter.default.addObserver(self, selector: #selector(controllersChanged), name: name, object: nil)
+        }
+        controllersChanged()
+    }
+
+    /// controllersChanged puts the on-screen joystick away while there is a
+    /// controller (the bar's button still shows it), and brings it back
+    /// after, if it was shown.
+    @objc private func controllersChanged() {
+        let controller = GCController.controllers().first { $0.extendedGamepad != nil }
+        guard (controller != nil) != controllerConnected else { return }
+        controllerConnected = controller != nil
+        showJoystick(!controllerConnected && UserDefaults.standard.bool(forKey: "joystickShown"), remember: false)
+        if let controller {
+            AliceSay("\(controller.vendorName ?? "The controller") is the joystick")
+        }
+        keepAwake()
+    }
+
+    /// keepAwake stops the iPad sleeping during a game played with a
+    /// controller, as nothing touches the screen.
+    private func keepAwake() {
+        UIApplication.shared.isIdleTimerDisabled = running && controllerConnected
     }
 }

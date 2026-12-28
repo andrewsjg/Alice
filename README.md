@@ -614,6 +614,8 @@ exactly. `--load-state FILE` starts from one.
 A joystick is always plugged into port 2, with the mouse in port 1.
 - **Gamepad:** any connected gamepad drives it. Use the D-pad or left stick
   to move, A (the bottom button) to fire, and B for the second button.
+  On the iPad, pair a Bluetooth controller (MFi, Xbox or PlayStation) in
+  Settings > Bluetooth; the on-screen joystick hides while it's connected.
 - **Keyboard:** Ctrl+F12 (or `--joy-keys`) makes the arrow keys the
   joystick, with Right Ctrl or Right Alt/Option to fire and Right Shift for
   the second button. While that's on, those keys don't reach the Amiga.
@@ -775,8 +777,9 @@ format.
   [docs/debugging-prefs-hang.md](docs/debugging-prefs-hang.md): two of
   the bug hunts, written up.
 - [docs/support.md](docs/support.md), [docs/privacy.md](docs/privacy.md):
-  help and the privacy policy for the iPad app; `ios/AppStore` has its App
-  Store listing, and `cmd/demodisk` makes its test disk.
+  help and the privacy policy for the iPad app.
+  [docs/Alice-Test-Disk.zip](docs/Alice-Test-Disk.zip) is its test disk,
+  made by `cmd/demodisk`.
 - `diag/`: `adf.py` lists and extracts files from disk images;
   `disasm68k.py` disassembles ROMs and memory dumps; `hunkload.py` loads
   a hunk executable with its relocations; `s5.py` reads Amiga Unix

@@ -15,7 +15,7 @@ a real Kickstart ROM. Cloanto's Amiga Forever includes the classic ones,
 and Hyperion sells Kickstart 3.2.
 
 To try it straight away, use our [test
-disk](../ios/AppStore/Alice-Test-Disk.zip), which needs nothing else:
+disk](Alice-Test-Disk.zip), which needs nothing else:
 
 1. Download it to your iPad. There's no need to unzip it.
 2. In Alice, open the **Floppies** tab and tap **Choose…** beside DF0:.
@@ -34,6 +34,12 @@ with two fingers, or hold two fingers down to open a menu.
 of the picture for the controls. Hardware keyboards, mice and trackpads
 work too. If a trackpad's pointer is caught by the Amiga, Esc or F12 frees
 it.
+
+**Can I use a game controller?** Yes: pair an MFi, Xbox or PlayStation
+controller in the iPad's Settings > Bluetooth. The D-pad or left stick
+moves, A (Cross) fires, and B (Circle) is the second button. The on-screen
+joystick hides while it's connected; its button in the controls still
+shows it.
 
 **It says WHDLoad isn't here yet.** Alice doesn't download it for you. Get
 `WHDLoad_usr.lha` from whdload.de and, for games that emulate a Kickstart,

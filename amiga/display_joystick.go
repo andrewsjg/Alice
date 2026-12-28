@@ -3,6 +3,7 @@
 package amiga
 
 import (
+	"runtime"
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -113,6 +114,12 @@ func (d *Display) pollJoystick() {
 			}
 			fire = ebiten.IsGamepadButtonPressed(id, ebiten.GamepadButton0)
 			fire2 = ebiten.IsGamepadButtonPressed(id, ebiten.GamepadButton1)
+			if n := ebiten.GamepadButton(ebiten.GamepadButtonCount(id)); n >= 4 && dpadIsLast(runtime.GOOS, ebiten.GamepadSDLID(id)) {
+				up = ebiten.IsGamepadButtonPressed(id, n-4)
+				right = ebiten.IsGamepadButtonPressed(id, n-3)
+				down = ebiten.IsGamepadButtonPressed(id, n-2)
+				left = ebiten.IsGamepadButtonPressed(id, n-1)
+			}
 		}
 		if j.Analog && id == d.gamepads[0] {
 			j.AnalogX, j.AnalogY = x, y
@@ -124,6 +131,17 @@ func (d *Display) pollJoystick() {
 		j.Fire = j.Fire || fire
 		j.Fire2 = j.Fire2 || fire2
 	}
+}
+
+// dpadIsLast reports whether a controller missing from Ebitengine's table
+// has its D-pad as its last four buttons, clockwise from up. Those read
+// through Apple's GameController do: every one on the iPad, and on the Mac
+// the ones Ebitengine gives this ID (Apple's vendor number, an "m" and the
+// buttons there are). The table lacks some, such as those with a Select
+// button but no stick buttons. Other pads may have no D-pad at all.
+func dpadIsLast(goos, sdlID string) bool {
+	return goos == "ios" || goos == "darwin" &&
+		strings.HasPrefix(sdlID, "05000000ac05000001000000") && strings.HasSuffix(sdlID, "6d01")
 }
 
 // joystickNote describes the joystick's state for the help overlay: the
