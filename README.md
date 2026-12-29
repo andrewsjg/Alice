@@ -755,6 +755,36 @@ data (about 190 MB) in `m68k/testdata/680x0/`. See
 screenshots, for compatibility testing. Its comment explains the list
 format.
 
+## Making a release
+
+[GoReleaser](https://goreleaser.com) builds the release binaries: macOS on
+Apple silicon, and Windows and Linux on amd64 and arm64. Push a version tag,
+and GitHub Actions builds them and adds them to the releases page, with
+checksums and the commits since the last release:
+
+```bash
+git tag -a v1.0.0 -m "Alice 1.0.0"
+git push origin v1.0.0
+```
+
+A tag such as `v1.0.0-rc1` makes a pre-release.
+
+To try the build first, without publishing anything, run this on an Apple
+silicon Mac. The archives land in `dist/`:
+
+```bash
+goreleaser release --snapshot --clean
+```
+
+It has to be a Mac, as the macOS build needs Apple's frameworks; the Mac
+cross-compiles the others. `.goreleaser.yaml` says what is built and what
+goes in the archives, and `.github/workflows/release.yml` runs it.
+
+The macOS binary isn't notarized, so macOS blocks a downloaded copy until
+you clear its quarantine flag, with `xattr -d com.apple.quarantine alice`.
+On Linux, Alice needs glibc and the X11 and OpenGL libraries that a desktop
+normally has, plus `zenity` or `kdialog` for file dialogs.
+
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md): how the emulator is put
