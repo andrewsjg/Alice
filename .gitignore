@@ -1,5 +1,7 @@
 # Copyrighted inputs — supply your own
 *.rom
+# ...but AROS's is free to share, and the build embeds it
+!/amiga/aros/aros.rom
 *.adf
 *.pdf
 ADF/
