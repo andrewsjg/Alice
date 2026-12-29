@@ -778,7 +778,10 @@ format.
 
 ## Licence
 
-Alice is under the BSD 3-Clause licence (see [LICENSE](LICENSE)).
+Alice is under the GNU General Public License, version 3 (see
+[LICENSE](LICENSE)). The CPU core and the built-in AROS ROM have their own
+licences, and the name and artwork are reserved: see [NOTICE.md](NOTICE.md).
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
