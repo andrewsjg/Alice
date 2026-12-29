@@ -1,15 +1,52 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"image"
 	"image/png"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/andrewsjg/alice/amiga"
 )
+
+// Alice has the disk from the drive on the right to the one on the left, and
+// not on her way back.
+func TestAliceCarriesDisk(t *testing.T) {
+	frames := aliceFrames()
+	disk := func(pose int) int { // the pixels of its case, label and shutter
+		n := 0
+		for _, r := range frames[pose] {
+			n += bytes.Count(r[:], []byte("c"))
+		}
+		return n
+	}
+	const shoes = 2 // their shine is the case's colour
+	for n := range 4 {
+		if disk(n) <= shoes {
+			t.Errorf("walking left, pose %d has no disk", n)
+		}
+		if disk(walkRight+n) > shoes {
+			t.Errorf("walking right, pose %d has a disk", n)
+		}
+	}
+	left, right := turnsLeft(), turnsRight()
+	if len(left)*turnTicks != turnTime || len(right)*turnTicks != turnTime {
+		t.Errorf("turns of %d and %d poses don't take turnTime", len(left), len(right))
+	}
+	if last := left[len(left)-1]; disk(last) <= shoes {
+		t.Error("she turns from the right drive without the disk")
+	}
+	if last := right[len(right)-1]; disk(last) > shoes {
+		t.Error("she turns from the left drive with the disk")
+	}
+	if len(frames) != reachRight+len(reaches) {
+		t.Errorf("%d poses, want %d", len(frames), reachRight+len(reaches))
+	}
+}
 
 // The disk boots on the built-in AROS ROM, on the A500 Alice starts with,
 // and drawing with the mouse and the joystick inks the canvas. With
@@ -38,6 +75,7 @@ func TestDiskBoots(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.Video.DisplayActive = true
+	a.EnableClock()
 	if err := a.Reset(); err != nil {
 		t.Fatal(err)
 	}
@@ -49,9 +87,11 @@ func TestDiskBoots(t *testing.T) {
 			}
 		}
 	}
-	// Alice walks above the canvas's frame, and the rest is still.
+	// Alice walks above the canvas's frame, the statistics change below
+	// it, and the rest is still.
 	frameTop := a.Video.Width * 4 * (a.Video.Height * (canvasY0 - 2) / height)
-	screen := func() string { return string(a.Video.Pixels[frameTop:]) }
+	statsTop := a.Video.Width * 4 * (a.Video.Height * (statBase - glyphAscent) / height)
+	screen := func() string { return string(a.Video.Pixels[frameTop:statsTop]) }
 	above := func() string { return string(a.Video.Pixels[:frameTop]) }
 	shot := func(name string) {
 		dir := os.Getenv("DEMODISK_SHOTS")
@@ -68,6 +108,36 @@ func TestDiskBoots(t *testing.T) {
 		if err := png.Encode(f, img); err != nil {
 			t.Fatal(err)
 		}
+	}
+	// stat reads a number off the screen, or -1 for a dash.
+	glyphs := digitGlyphs()
+	stat := func(cell int) int {
+		t.Helper()
+		sx, sy := a.Video.Width/width, a.Video.Height/height
+		n := 0
+		for c := cell - 2; c <= cell; c++ {
+			got := make([]byte, glyphHeight)
+			for y := range got {
+				for x := range 8 {
+					at := ((statBase-glyphAscent+y)*sy*a.Video.Width + (8*c+x)*sx) * 4
+					got[y] <<= 1
+					if a.Video.Pixels[at] > 0xC0 { // textColour's red; the sky's is dark
+						got[y] |= 1
+					}
+				}
+			}
+			d := 0
+			for d <= 10 && !bytes.Equal(got, glyphs[d*glyphHeight:][:glyphHeight]) {
+				d++
+			}
+			if d > 10 {
+				return -1
+			}
+			if d < 10 { // not a blank
+				n = n*10 + d
+			}
+		}
+		return n
 	}
 	const bplcon0 = planes<<12 | 0x200
 	for n := 0; a.Custom.ReadReg16(0x100) != bplcon0; n++ {
@@ -139,6 +209,33 @@ func TestDiskBoots(t *testing.T) {
 		if i < 12 || i%10 == 0 {
 			shot(fmt.Sprintf("walk%03d", i))
 		}
+	}
+
+	// The statistics: wiping keeps the CPU busier than waiting does, and
+	// the frames are counted by the host's time.
+	frames(2 * statFrames)
+	idle, idlePeak := stat(cpuCell), stat(peakCell)
+	if idle < 0 || idle > 20 || idlePeak < idle {
+		t.Errorf("with nothing to do, the CPU's load is %d%%, peak %d%%", idle, idlePeak)
+	}
+	t.Logf("idle: CPU %d%%, peak %d%%", idle, idlePeak)
+	a.Mouse.RightButton = true
+	frames(2 * statFrames)
+	a.Mouse.RightButton = false
+	shot("busy")
+	if busy, peak := stat(cpuCell), stat(peakCell); busy <= idle || peak < busy || peak > 100 {
+		t.Errorf("wiping, the CPU's load is %d%%, peak %d%%, and was %d%%", busy, peak, idle)
+	}
+	tick := time.NewTicker(20 * time.Millisecond)
+	defer tick.Stop()
+	for range 125 {
+		<-tick.C
+		frames(1)
+	}
+	shot("paced")
+	// Only a ceiling is sure: a busy host may not keep up.
+	if fps := stat(fpsCell); fps < 1 || fps > 55 {
+		t.Errorf("at 50 frames a second, it shows %d", fps)
 	}
 
 	a.Keyboard.EnqueueKey(0x20, true) // A

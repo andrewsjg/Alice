@@ -1,5 +1,7 @@
 package main
 
+import "slices"
+
 // The program on the disk. It takes the machine over: a Copper list, four
 // bitplanes, six sprites, one of Paula's channels, and the mouse, joystick
 // and keyboard read from the hardware. A5 is the custom chips throughout.
@@ -12,7 +14,9 @@ const (
 	// The canvas, where ink goes: the pixels inside its frame.
 	canvasX0, canvasY0, canvasX1, canvasY1 = 12, 120, 308, 224
 
-	firstLine = 0x2C // the raster line of the picture's top
+	firstLine  = 0x2C // the raster line of the picture's top
+	frameLines = 312  // in a PAL frame
+	statFrames = 50   // the CPU's load is over this many
 )
 
 // bootCode loads the size bytes after the boot block into chip RAM and
@@ -94,6 +98,7 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.ref("keys", 0x6100)
 	a.ref("mouse", 0x6100)
 	a.ref("joystick", 0x6100)
+	a.ref("stats", 0x6100) // last, to measure the rest
 	a.ref("frame", 0x6000)
 
 	// The note dies away.
@@ -167,7 +172,7 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.w(0x4E75)
 
 	// Alice walks to and fro along the canvas's frame, a pixel every other
-	// frame. Her stride goes with her place, so her feet don't slide.
+	// frame, taking the disk out of one drive and putting it in the other. Her stride goes with her place, so her feet don't slide.
 	a.label("walk")
 	a.w(0x466B, vTick) // not.w vTick(a3)
 	a.ref("walked", 0x6600)
@@ -327,20 +332,88 @@ func mainCode(pic []byte) ([]byte, error) {
 	a.label("off")
 	a.w(0x4E75)
 
+	// stats shows how the program runs: the frames it does in a second of
+	// the battery-backed clock, which in Alice keeps the host's time, so
+	// they fall if the host can't keep up; and how much of a frame the
+	// CPU is busy, on average and at most over the last 50. With no clock
+	// the frames stay a dash.
+	a.label("stats")
+	a.w(0x526B, vFrames)                  // addq.w #1,vFrames(a3)
+	a.w(0x1039, 0x00DC, 0x0003)           // move.b $DC0003,d0: the clock's seconds
+	a.w(0x0240, 15)                       // andi.w #15,d0
+	a.w(0xB06B, vClock)                   // cmp.w vClock(a3),d0
+	a.ref("samesecond", 0x6700)           //
+	a.w(0x3740, vClock)                   // move.w d0,vClock(a3)
+	a.w(0x302B, vFrames, 0x426B, vFrames) // move.w vFrames(a3),d0; clr.w vFrames(a3)
+	a.w(0x4A40)                           // tst.w d0
+	a.ref("samesecond", 0x6B00)           // the first second was not a whole one
+	a.w(0x323C, statOffset(fpsCell))      // move.w #,d1
+	a.ref("number", 0x6100)
+	a.label("samesecond")
+	a.w(0x536B, vCount) // subq.w #1,vCount(a3)
+	a.ref("measure", 0x6600)
+	a.w(0x377C, statFrames, vCount)           // move.w #statFrames,vCount(a3)
+	a.w(0x7000, 0x302B, vBusy, 0x426B, vBusy) // moveq #0,d0; move.w vBusy(a3),d0; clr.w vBusy(a3)
+	a.w(0x80FC, statFrames*frameLines/100)    // divu #,d0: percent
+	a.w(0x323C, statOffset(cpuCell))
+	a.ref("number", 0x6100)
+	a.w(0x302B, vPeak, 0x426B, vPeak)
+	a.w(0xC0FC, 100, 0x80FC, frameLines) // mulu #100,d0; divu #frameLines,d0
+	a.w(0x323C, statOffset(peakCell))
+	a.ref("number", 0x6100)
+	a.label("measure")                        // the work began at line 0, so the line it
+	a.w(0x202D, 0x004, 0xE088, 0x0240, 0x1FF) // ends on is how long it took:
+	a.w(0x082D, 5, 0x01F)                     // move.l VPOSR(a5),d0; lsr.l #8,d0; andi.w
+	a.w(0x6704, 0x303C, frameLines)           // or all the frame, if the next has begun
+	a.w(0xD16B, vBusy)                        // add.w d0,vBusy(a3)
+	a.w(0xB06B, vPeak, 0x6F04, 0x3740, vPeak) // cmp.w; ble.s; move.w d0,vPeak(a3)
+	a.w(0x4E75)
+
+	// number shows D0's low word, 999 at most, in three cells of the
+	// picture, the last of them D1 bytes into it.
+	a.label("number")
+	a.w(0x0280, 0, 0xFFFF)                // andi.l #$FFFF,d0
+	a.w(0x0C40, 999, 0x6F04, 0x303C, 999) // cmpi; ble.s; move.w #999,d0
+	a.ref("picture", 0x41FA)
+	a.w(0xD0C1) // adda.w d1,a0
+	a.w(0x7402) // moveq #2,d2
+	a.label("digit")
+	a.w(0x80FC, 10, 0x4840, 0x3200) // divu #10,d0; swap d0; move.w d0,d1
+	a.label("cell")
+	a.w(0xC2FC, glyphHeight) // mulu #glyphHeight,d1
+	a.ref("digits", 0x43FA)
+	a.w(0xD2C1)                   // adda.w d1,a1
+	a.w(0x7600 | glyphHeight - 1) // moveq #glyphHeight-1,d3
+	a.label("glyphrow")
+	a.w(0x1099, 0x41E8, width/8) // move.b (a1)+,(a0); lea 40(a0),a0
+	a.ref("glyphrow", 0x51CB)
+	a.w(0x41E8, -glyphHeight*width/8-1) // the cell to the left
+	a.w(0x4240, 0x4840)                 // clr.w d0; swap d0: what is left
+	a.ref("more", 0x6600)
+	a.w(0x720A) // moveq #10,d1: nothing, so a blank
+	a.ref("cell", 0x51CA)
+	a.w(0x4E75)
+	a.label("more")
+	a.ref("digit", 0x51CA)
+	a.w(0x4E75)
+
 	a.label("vars")
-	a.w(0, 0)                // vMouse, vVolume
-	a.w(160, 172, 160, 172)  // vPointer
-	a.w(240, 172, 240, 172)  // vStar
-	a.w(0, 0)                // vFire, vDress
-	a.w(aliceX1-1, -1, 0, 0) // vAlice, vStep, vTick, vTurn
-	a.label("strides")       // walking left, then right
+	a.w(0, 0)                         // vMouse, vVolume
+	a.w(160, 172, 160, 172)           // vPointer
+	a.w(240, 172, 240, 172)           // vStar
+	a.w(0, 0)                         // vFire, vDress
+	a.w(aliceX1-1, -1, 0, 0)          // vAlice, vStep, vTick, vTurn
+	a.w(-30000, -1, statFrames, 0, 0) // vFrames, vClock, vCount, vBusy, vPeak
+	a.label("strides")                // walking left, then right
 	for _, n := range []int{0, 1, 2, 3, walkRight, walkRight + 3, walkRight + 2, walkRight + 1} {
 		a.w(n * 4 * aliceBytes)
 	}
 	a.label("turns") // to the left, then the right, each last pose first
-	for _, n := range []int{turnLeft, turnFront, turnRight, turnRight, turnFront, turnLeft} {
-		for range turnTicks {
-			a.w(n * 4 * aliceBytes)
+	for _, poses := range [][]int{turnsLeft(), turnsRight()} {
+		for _, n := range slices.Backward(poses) {
+			for range turnTicks {
+				a.w(n * 4 * aliceBytes)
+			}
 		}
 	}
 	a.label("dresses")
@@ -359,6 +432,10 @@ func mainCode(pic []byte) ([]byte, error) {
 		}
 		a.b = append(a.b, byte(max(-127, min(127, v))))
 	}
+
+	a.label("digits")
+	a.b = append(a.b, digitGlyphs()...)
+	a.even()
 
 	a.label("pointer")
 	sprite(a, []string{
@@ -432,6 +509,11 @@ const (
 	vStep    = 26 // which way she walks, -1 or 1
 	vTick    = 28 // not 0 every other frame
 	vTurn    = 30 // what is left of her turn
+	vFrames  = 32 // frames this second; below 0 until one starts
+	vClock   = 34 // the clock's seconds' last digit
+	vCount   = 36 // frames until the CPU's load is shown
+	vBusy    = 38 // the lines the CPU has been busy for since it was
+	vPeak    = 40 // and the most in one frame
 )
 
 // sprite is a sprite's data: its colours 1, 2 and 3 are #, o and *.

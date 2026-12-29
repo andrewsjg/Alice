@@ -76,10 +76,85 @@ func drawPicture() *image.Paletted {
 
 	fill(img, image.Rect(canvasX0-2, canvasY0-2, canvasX1+2, canvasY1+2), dimColour)
 	fill(img, image.Rect(canvasX0, canvasY0, canvasX1, canvasY1), canvasColour)
+	drawDrive(img, driveX0, false, "DF0")
+	drawDrive(img, width-driveX0-driveWidth, true, "DF1")
 	// The middle is left clear: the iPad's handle for its controls is there.
-	text(img, 14, 243, dimColour, "Fire: dress & draw")
-	text(img, 194, 243, dimColour, "Keys: play notes")
+	text(img, 14, 238, dimColour, "Fire: dress & draw")
+	text(img, 194, 238, dimColour, "Keys: play notes")
+
+	// The statistics, dashes until the program has measured them.
+	text(img, 14, statBase, dimColour, "CPU")
+	text(img, 8*cpuCell+8, statBase, dimColour, "%")
+	text(img, 75, statBase, dimColour, "peak")
+	text(img, 8*peakCell+8, statBase, dimColour, "%")
+	text(img, 194, statBase, dimColour, "FPS")
+	for _, cell := range []int{cpuCell, peakCell, fpsCell} {
+		text(img, 8*cell, statBase, textColour, "-")
+	}
 	return img
+}
+
+// The statistics' numbers are in cells a byte wide, in the first bitplane
+// alone, which is textColour. Each has three, of which these are the last.
+const (
+	statBase    = 251 // their baseline
+	glyphAscent = 11
+	glyphHeight = 13
+
+	cpuCell, peakCell, fpsCell = 7, 15, 30
+)
+
+// statOffset is where a cell's top is in the picture's first bitplane.
+func statOffset(cell int) int { return (statBase-glyphAscent)*width/8 + cell }
+
+// digitGlyphs is the digits 0 to 9 and a blank, a byte to each row.
+func digitGlyphs() []byte {
+	var out []byte
+	for _, c := range "0123456789 " {
+		img := image.NewPaletted(image.Rect(0, 0, 8, glyphHeight), color.Palette{color.Gray{Y: 0}, color.Gray{Y: textColour}})
+		text(img, 0, glyphAscent, textColour, string(c))
+		for y := range glyphHeight {
+			var row byte
+			for x := range 8 {
+				row = row<<1 | img.ColorIndexAt(x, y)
+			}
+			out = append(out, row)
+		}
+	}
+	return out
+}
+
+// The drives stand on the canvas's frame, at its ends.
+const (
+	driveX0     = canvasX0 - 2
+	driveWidth  = 30
+	driveHeight = 28
+	driveFront  = 5 // the width of its front, seen from the side
+)
+
+// drawDrive draws a floppy drive with its front to the right, or if mirrored
+// to the left, and its slot where Alice holds the disk out.
+func drawDrive(img *image.Paletted, x0 int, mirrored bool, name string) {
+	bottom := canvasY0 - 2
+	top := bottom - driveHeight
+	box := func(x, y, w, h int, c uint8) { // x from the drive's back
+		if mirrored {
+			x = driveWidth - x - w
+		}
+		fill(img, image.Rect(x0+x, y, x0+x+w, y+h), c)
+	}
+	const front = driveWidth - driveFront
+	box(0, top, driveWidth, driveHeight, textColour)
+	box(0, bottom-2, driveWidth, 2, dimColour)
+	box(front-1, top, 1, driveHeight, dimColour)
+	slot := bottom - aliceHeight + flatDiskRow
+	box(front, slot, driveFront, len(flatDisk), canvasColour)
+	box(front+1, slot+len(flatDisk)+5, 3, 2, greenColour) // its light
+	x := x0 + 1
+	if mirrored {
+		x += driveFront + 1
+	}
+	text(img, x, top+17, canvasColour, name)
 }
 
 func fill(img *image.Paletted, r image.Rectangle, c uint8) {
