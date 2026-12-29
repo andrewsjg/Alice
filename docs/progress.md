@@ -27,7 +27,7 @@ verified. Longer investigations get their own write-up in `docs/`.
   III RAM.
 - RTG: the uaegfx card for Picasso96 2.0 (`--rtg MB`), on Zorro II or III.
   Workbench runs on it in 8-, 16- and 32-bit modes.
-- The iPad: the same emulator in an iPadOS app (`ios/Alice`), with
+- The iPad: the same emulator in an iPadOS app (now in its own, private repository), with
   the Mac's configuration screen, touch as a trackpad, an on-screen A500
   keyboard and the Magic Keyboard's trackpad as the mouse.
 
@@ -60,6 +60,16 @@ verified. Longer investigations get their own write-up in `docs/`.
 6. **Safety nets.** CPU access violations are dropped rather than raised
    (`busErrorCount`); with the open-bus Mapper they should not occur.
    Real bus errors exist only for the A3000/A4000's bus timeout.
+
+## 2026-12-29 — The iPad app moves out
+
+The iPad app (`ios/`, `scripts/ios-framework.sh`) is now in a private
+repository, which has this one as a submodule. `mobile/` and the settings
+screens it shares with the Mac app stay here. The Mac app's logo moved to
+`icons/Logo`.
+
+The AROS ROM (`amiga/aros/aros.rom`) is in git at last: `.gitignore`'s
+`*.rom` had kept it out, so a fresh clone didn't build.
 
 ## 2026-12-26 — Alice: the name
 

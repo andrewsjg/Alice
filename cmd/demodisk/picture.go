@@ -96,7 +96,7 @@ func text(img *image.Paletted, x, y int, c uint8, s string) {
 }
 
 // drawLogo draws Alice's A and its three lights, 110 by 58 pixels, from
-// the shapes of the app's logo (ios/Alice/Assets.xcassets/Logo.imageset).
+// the shapes of the app's logo (icons/Logo).
 func drawLogo(img *image.Paletted, x0, y0 int) {
 	const scale = 904.0 / 110
 	for y := 0; y < 58; y++ {

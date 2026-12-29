@@ -133,20 +133,12 @@ runs, the **Config** button (or Cmd+,) switches it off and returns here.
 
 ## iPad Version
 
-Alice has an iPad version (`ios/Alice`) that uses the Go based emulator engine.
-It needs iPadOS 17 or later and an A12 chip or newer.
+Alice for iPad is an app built on this emulator, coming to the App Store.
+The app itself isn't open source, but everything it shares with the desktop
+versions is here: the emulator, `mobile/` (its Go side) and the settings
+screens in `macos/`. It needs iPadOS 17 or later and an A12 chip or newer.
 
 ![The configuration screen on the iPad: saved configurations in the sidebar, the one loaded ticked, and the Machine tab's settings beside them](docs/images/config-screen-ipad.png)
-
-**Building it.** You need Xcode and ebitenmobile:
-
-```bash
-go install github.com/hajimehoshi/ebiten/v2/cmd/ebitenmobile@v2.10.4
-scripts/ios-framework.sh   # builds ios/Alice.xcframework from ./mobile
-open ios/Alice/Alice.xcodeproj
-```
-
-Then build and run the Alice scheme on your iPad or a simulator.
 
 **Your files.** ROMs, disks, hardfiles and WHDLoad games live in the app's
 Documents folder: in the Files app, *On My iPad > Alice*. Copy them
@@ -175,8 +167,6 @@ handle after a few seconds; tap the handle to bring them back. They hold:
 **A Magic Keyboard** (or any hardware keyboard) types on the Amiga as a
 desktop one does. Its trackpad, or a mouse, is the iPad's pointer until
 you click in the picture; then the Amiga has it, until Esc or F12.
-
-An App Store version is planned; until then, build it yourself.
 
 ## Command line
 

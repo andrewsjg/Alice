@@ -1,5 +1,5 @@
-// Package alice is Alice for iPadOS: ebitenmobile binds it into an
-// xcframework (scripts/ios-framework.sh) that the app in ios/ hosts.
+// Package alice is the Go side of Alice for iPadOS: ebitenmobile binds it
+// into an xcframework that the app, in its own repository, hosts.
 //
 // The app's settings screen asks Request (the launcher API, as the macOS
 // one asks alice --launcher-api), then Starts the machine from the file

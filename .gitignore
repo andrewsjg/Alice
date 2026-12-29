@@ -35,6 +35,6 @@ goamiga.conf
 /macos/.build/
 /WHDLoad/
 /AHI/
-ios/Alice.xcframework/
+# The iPad app, now in its own private repository
+/ios/
 xcuserdata/
-ios/AppStore

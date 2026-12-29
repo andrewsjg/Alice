@@ -18,7 +18,7 @@ on the Mac, and as an iPadOS app.
 | `cmd/alice/` | The program: `main.go` (flags), `display.go` (the configuration screen or the running machine), `launcher.go` and `ui.go` (the Ebitengine configuration screen), `launcherapi.go` (`--launcher-api`, for the Mac app) |
 | `cmd/amixdisk/` | Builds a hard disk image with Amiga Unix (AMIX 2.1) installed, from the distribution's cpio archive |
 | `macos/` | The Mac app's SwiftUI configuration screen (`scripts/macos-app.sh` builds the app) |
-| `mobile/`, `ios/` | The iPadOS app: `mobile/` is bound into an xcframework by `scripts/ios-framework.sh`; `ios/` is the app, which shares the Mac's configuration screen |
+| `mobile/` | The Go side of the iPad app, which ebitenmobile binds into an xcframework. The app is in a private repository, and shares the Mac's configuration screen |
 | `diag/` | Diagnostic tools (Python): `adf.py` (list and extract files in disk images), `disasm68k.py` (disassembler; needs capstone), `hunkload.py` (load a hunk executable with its relocations), `s5.py` (read AMIX filesystems), `p96settings.py` (Picasso96 settings), `games.txt` (the game sweep's list) |
 | `docs/` | This file, the progress log, and write-ups of the harder bugs |
 
