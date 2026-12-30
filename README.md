@@ -812,6 +812,7 @@ normally has, plus `zenity` or `kdialog` for file dialogs.
 - [docs/ipf-format.md](docs/ipf-format.md): the IPF disk image format and
   how it's decoded.
 - [m68k/README.md](m68k/README.md): the CPU.
+- [docs/releasing.md](docs/releasing.md): the release cheat sheet.
 - [docs/debugging-window-drag-crash.md](docs/debugging-window-drag-crash.md),
   [docs/debugging-prefs-hang.md](docs/debugging-prefs-hang.md): two of
   the bug hunts, written up.
