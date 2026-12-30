@@ -11,9 +11,7 @@ permissions:
 
 jobs:
   release:
-    # An Apple silicon Mac: the macOS build needs one, and it cross-compiles
-    # the rest (see .goreleaser.yaml).
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:

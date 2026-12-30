@@ -591,7 +591,7 @@ shared folder) now also starts a helper (`amiga/clipboard.go`):
   20; the RTG pointer had changed the format too.
 
 On the Mac the clipboard is NSPasteboard: its change count, and its
-string for `NSPasteboardTypeString`, through cgo as for the Dock icon.
+string for `NSPasteboardTypeString`, through purego as for the Dock icon.
 Elsewhere sharing is off for now.
 
 **Verified** (`amiga/clipboard_test.go`): Workbench 3.2 boots on an

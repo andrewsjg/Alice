@@ -69,12 +69,10 @@ among them.
 ## Building
 
 You need:
-- **Go 1.25 or later.**
-- **A C compiler**, for the windowing and sound library
-  ([Ebitengine](https://ebitengine.org)): the Xcode command-line tools on
-  macOS.
-- **On Linux:** the X11, OpenGL and ALSA development packages, plus
-  `zenity` or `kdialog` for file dialogs.
+- **Go 1.25 or later.** No C compiler is needed; if Go stops for want of
+  one, build with `CGO_ENABLED=0`.
+- **On Linux:** the X11 and OpenGL libraries, which a desktop normally has,
+  plus `zenity` or `kdialog` for file dialogs.
 
 ```bash
 git clone https://github.com/andrewsjg/alice
@@ -769,16 +767,15 @@ git push origin v1.0.0
 
 A tag such as `v1.0.0-rc1` makes a pre-release.
 
-To try the build first, without publishing anything, run this on an Apple
-silicon Mac. The archives land in `dist/`:
+To try the build first, without publishing anything, run this. The archives
+land in `dist/`:
 
 ```bash
 goreleaser release --snapshot --clean
 ```
 
-It has to be a Mac, as the macOS build needs Apple's frameworks; the Mac
-cross-compiles the others. `.goreleaser.yaml` says what is built and what
-goes in the archives, and `.github/workflows/release.yml` runs it.
+Any system can build all of them. `.goreleaser.yaml` says what is built and
+what goes in the archives, and `.github/workflows/release.yml` runs it.
 
 The macOS binary isn't notarized, so macOS blocks a downloaded copy until
 you clear its quarantine flag, with `xattr -d com.apple.quarantine alice`.

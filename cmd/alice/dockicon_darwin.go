@@ -2,32 +2,34 @@
 
 package main
 
-/*
-#cgo CFLAGS: -x objective-c
-#cgo LDFLAGS: -framework Cocoa
+import (
+	"runtime"
+	"unsafe"
 
-#import <Cocoa/Cocoa.h>
+	"github.com/ebitengine/purego/objc"
+)
 
-// setDockIconPNG makes PNG data the application's Dock icon. A built
-// Alice.app has it from its bundle too; this covers a bare binary. It
-// runs on the main thread, as AppKit wants, whenever that next gets to
-// it, and only once the windowing library has set up the application.
-static void setDockIconPNG(const void *data, int length) {
-	NSData *d = [NSData dataWithBytes:data length:length];
-	dispatch_async(dispatch_get_main_queue(), ^{
-		@autoreleasepool {
-			NSImage *img = [[NSImage alloc] initWithData:d];
-			if (img != nil && NSApp != nil) {
-				[NSApp setApplicationIconImage:img];
-			}
-		}
-	});
-}
-*/
-import "C"
-
-import "unsafe"
-
+// setDockIcon makes PNG data the application's Dock icon. A built
+// Alice.app has it from its bundle too; this covers a bare binary. The icon
+// is set on the main thread, as AppKit wants, whenever that next gets to
+// it. Ebitengine must have set up the application (and loaded AppKit)
+// first: see setDockIconOnce.
 func setDockIcon(png []byte) {
-	C.setDockIconPNG(unsafe.Pointer(&png[0]), C.int(len(png)))
+	alloc, release := objc.RegisterName("alloc"), objc.RegisterName("release")
+
+	data := objc.ID(objc.GetClass("NSData")).Send(alloc).
+		Send(objc.RegisterName("initWithBytes:length:"), unsafe.Pointer(&png[0]), len(png))
+	runtime.KeepAlive(png)
+	defer data.Send(release)
+
+	img := objc.ID(objc.GetClass("NSImage")).Send(alloc).
+		Send(objc.RegisterName("initWithData:"), data)
+	if img == 0 {
+		return
+	}
+	defer img.Send(release) // the call below keeps its own reference
+
+	objc.ID(objc.GetClass("NSApplication")).Send(objc.RegisterName("sharedApplication")).
+		Send(objc.RegisterName("performSelectorOnMainThread:withObject:waitUntilDone:"),
+			objc.RegisterName("setApplicationIconImage:"), img, false)
 }

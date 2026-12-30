@@ -3,9 +3,8 @@
 # Release binaries of Alice, for GitHub's releases page. See "Making a
 # release" in README.md.
 #
-# Only the macOS build uses cgo (Cocoa, for the clipboard and Dock icon), so
-# this has to run on a Mac. Ebitengine needs no cgo on Windows or Linux, and
-# the Mac cross-compiles those.
+# Nothing here needs cgo, so any system can build all of them: Ebitengine and
+# Alice reach each system's own libraries through purego.
 version: 2
 
 project_name: alice
@@ -15,29 +14,14 @@ before:
     - sh -c "scripts/third-party-licences.sh > THIRD-PARTY-LICENCES.txt"
 
 builds:
-  - id: macos
-    main: ./cmd/alice
-    binary: alice
-    env:
-      - CGO_ENABLED=1
-      # The oldest macOS that Go supports. Without it the binary only runs on
-      # the version of macOS it was built on, or later.
-      - MACOSX_DEPLOYMENT_TARGET=12.0
-      # The same for the C code. Go's build cache goes by this, not by the line
-      # above, so it can't hand back objects built for a newer macOS.
-      - CGO_CFLAGS=-O2 -mmacosx-version-min=12.0
-    flags: [-trimpath]
-    ldflags: [-s -w]
-    targets: [darwin_arm64]
-
-  - id: others
-    main: ./cmd/alice
+  - main: ./cmd/alice
     binary: alice
     env:
       - CGO_ENABLED=0
     flags: [-trimpath]
     ldflags: [-s -w]
     targets:
+      - darwin_arm64
       - linux_amd64
       - linux_arm64
       - windows_amd64
