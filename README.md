@@ -777,8 +777,29 @@ goreleaser release --snapshot --clean
 Any system can build all of them. `.goreleaser.yaml` says what is built and
 what goes in the archives, and `.github/workflows/release.yml` runs it.
 
-The macOS binary isn't notarized, so macOS blocks a downloaded copy until
-you clear its quarantine flag, with `xattr -d com.apple.quarantine alice`.
+**Alice.app**, with the native configuration screen, is added afterwards
+from an Apple silicon Mac with Swift. Once the workflow has made the
+release, this builds the app from the tag, signs it and uploads it (`-n`
+stops short of the upload, leaving the zip in `dist/`):
+
+```bash
+scripts/macos-release.sh v1.0.0
+```
+
+With a "Developer ID Application" certificate in the keychain it also has
+Apple notarize the app, so that it opens normally once downloaded. That
+needs an Apple Developer account and, once, credentials saved under the
+name the script uses:
+
+```bash
+xcrun notarytool store-credentials alice-notary
+```
+
+The plain macOS binary isn't notarized, nor is the app without that
+certificate, and macOS blocks a downloaded copy until you clear its
+quarantine flag: `xattr -d com.apple.quarantine alice`, or
+`xattr -dr com.apple.quarantine Alice.app`.
+
 On Linux, Alice needs glibc and the X11 and OpenGL libraries that a desktop
 normally has, plus `zenity` or `kdialog` for file dialogs.
 
